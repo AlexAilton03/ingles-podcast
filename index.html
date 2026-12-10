@@ -85,7 +85,7 @@
 
     /* TOP BAR */
     .topbar {
-      height: 52px;
+      height: 50px;
       padding: 0 10px;
       display: flex;
       align-items: center;
@@ -98,7 +98,7 @@
     .lesson-select {
       flex: 1;
       min-width: 0;
-      height: 38px;
+      height: 36px;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -113,7 +113,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      height: 38px;
+      height: 36px;
       padding: 0 10px;
       border-radius: 10px;
       background: var(--surface-2);
@@ -137,7 +137,7 @@
     }
 
     .btn-save {
-      height: 38px;
+      height: 36px;
       padding: 0 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -179,17 +179,18 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 7px 10px;
+      gap: 6px;
+      padding: 6px 10px;
       min-height: 0;
       overflow-y: auto;
     }
 
-    /* PLAYER YOUTUBE COMPACTO */
+    /* PLAYER YOUTUBE TAMANHO NORMAL */
     .yt-shell {
       position: relative;
       width: 100%;
-      height: 125px;
+      aspect-ratio: 16 / 9;
+      max-height: 185px;
       background: #000;
       border-radius: 13px;
       overflow: hidden;
@@ -221,7 +222,7 @@
     }
 
     .util-btn {
-      height: 34px;
+      height: 32px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -334,7 +335,7 @@
     /* CARTÃO ÚNICO DE FOCO */
     .focus-card {
       flex: 1;
-      min-height: 156px;
+      min-height: 170px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
@@ -393,7 +394,7 @@
     }
 
     .pt-toggle-btn {
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 99px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -404,7 +405,7 @@
       white-space: nowrap;
     }
 
-    .pt-toggle-btn.hidden-pt {
+    .pt-toggle-btn.active-pt {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
@@ -418,14 +419,15 @@
       align-items: center;
       text-align: center;
       padding: 4px;
-      gap: 5px;
-      min-height: 58px;
+      gap: 6px;
+      min-height: 70px;
+      overflow-y: auto;
     }
 
     .en-text {
-      font-size: 17px;
+      font-size: 14.5px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.32;
       color: var(--text);
       transition: 0.2s;
     }
@@ -436,14 +438,9 @@
       opacity: 0.85;
     }
 
-    .pt-text {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.28;
-    }
-
-    .pt-text.is-hidden {
-      display: none;
+    .en-text.pt-mode {
+      color: var(--sky);
+      font-weight: 600;
     }
 
     /* EQUALIZADOR + BARRA DE PROGRESSO */
@@ -453,6 +450,7 @@
       align-items: center;
       gap: 8px;
       margin-top: 2px;
+      flex-shrink: 0;
     }
 
     .eq-bars {
@@ -517,7 +515,7 @@
     }
 
     .nav-btn {
-      height: 35px;
+      height: 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -548,7 +546,7 @@
     }
 
     .srs-btn {
-      height: 40px;
+      height: 38px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -577,33 +575,24 @@
       transform: translateY(-1px);
     }
 
-    /* MAPA RÁPIDO + CONTADOR CLEAN CENTRALIZADO + PULSO */
+    /* CAIXA INFERIOR ENXUTA (APENAS CONTADOR + NÚMEROS) */
     .lower-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 6px 8px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-    }
-
-    .map-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--muted);
+      gap: 5px;
     }
 
     .loop-banner {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 11px;
-      border-radius: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       transition: background 0.2s, border-color 0.2s;
@@ -625,7 +614,7 @@
     }
 
     .loop-count {
-      font-size: 14.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -637,15 +626,15 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      max-height: 62px;
+      max-height: 52px;
       overflow-y: auto;
     }
 
     .map-pill {
-      min-width: 29px;
-      height: 25px;
+      min-width: 28px;
+      height: 23px;
       padding: 0 5px;
-      border-radius: 7px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -683,30 +672,9 @@
     .map-dot.d2 { background: var(--orange); }
     .map-dot.d3 { background: var(--amber); }
 
-    .pulse-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      border-top: 1px solid var(--border);
-      padding-top: 6px;
-    }
-
-    .pulse-item {
-      text-align: center;
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    .pulse-item b {
-      display: block;
-      font-size: 12px;
-      color: var(--text);
-      margin-top: 1px;
-    }
-
     /* RODAPÉ DE CONTROLES */
     .dock {
-      height: 58px;
+      height: 56px;
       padding: 8px 10px;
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -817,7 +785,6 @@
     .target-text { min-width: 0; flex: 1; }
     .target-tag { font-size: 10px; font-weight: 700; color: var(--accent); }
     .target-en { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
-    .target-pt { font-size: 11px; color: var(--muted); }
     .target-btns { display: flex; gap: 5px; flex-shrink: 0; }
 
     .mini-b {
@@ -1056,34 +1023,30 @@
     /* ===== ADAPTAÇÃO AUTOMÁTICA PARA TABLET (11 POLEGADAS) ===== */
     @media (min-width: 600px) {
       .app { max-width: 100%; }
-      .topbar { height: 60px; padding: 0 18px; gap: 10px; }
-      .lesson-select, .timer-pill, .btn-save { height: 44px; font-size: 14px; border-radius: 12px; }
-      .sat-body { padding: 14px 18px; gap: 12px; }
-      .yt-shell { height: 200px; border-radius: 16px; }
+      .topbar { height: 58px; padding: 0 18px; gap: 10px; }
+      .lesson-select, .timer-pill, .btn-save { height: 42px; font-size: 14px; border-radius: 12px; }
+      .sat-body { padding: 12px 18px; gap: 10px; }
+      .yt-shell { max-height: 290px; border-radius: 16px; }
       .util-row { gap: 10px; }
-      .util-btn { height: 42px; font-size: 13px; border-radius: 11px; }
-      .focus-card { padding: 16px 20px; gap: 12px; border-radius: 18px; }
+      .util-btn { height: 40px; font-size: 13px; border-radius: 11px; }
+      .focus-card { padding: 14px 20px; gap: 10px; border-radius: 18px; }
       .seg-bar { height: 6px; gap: 4px; }
       .card-meta, .chip, .pt-toggle-btn { font-size: 12.5px; }
-      .pt-toggle-btn { padding: 4px 11px; }
-      .en-text { font-size: 24px; line-height: 1.32; }
-      .pt-text { font-size: 16px; line-height: 1.38; }
+      .pt-toggle-btn { padding: 4px 12px; }
+      .en-text { font-size: 19px; line-height: 1.35; }
       .audio-prog { height: 7px; }
       .nav-row { gap: 10px; }
-      .nav-btn { height: 46px; font-size: 14px; border-radius: 12px; }
+      .nav-btn { height: 44px; font-size: 14px; border-radius: 12px; }
       .srs-row { gap: 8px; }
-      .srs-btn { height: 54px; border-radius: 12px; }
+      .srs-btn { height: 50px; border-radius: 12px; }
       .srs-btn b { font-size: 13px; }
       .srs-btn small { font-size: 10.5px; }
-      .lower-box { padding: 14px 18px; gap: 12px; border-radius: 16px; }
-      .map-head { font-size: 12.5px; }
-      .loop-banner { padding: 10px 14px; border-radius: 12px; }
-      .loop-count { font-size: 18px; }
-      .map-grid { gap: 8px; max-height: 96px; }
-      .map-pill { min-width: 40px; height: 34px; font-size: 13px; border-radius: 10px; }
-      .pulse-item { font-size: 12.5px; }
-      .pulse-item b { font-size: 15px; }
-      .dock { height: 68px; padding: 10px 18px; grid-template-columns: 56px 1fr 168px 72px; gap: 10px; }
+      .lower-box { padding: 10px 16px; gap: 8px; border-radius: 14px; }
+      .loop-banner { padding: 6px 14px; border-radius: 10px; }
+      .loop-count { font-size: 16px; }
+      .map-grid { gap: 7px; max-height: 76px; }
+      .map-pill { min-width: 38px; height: 32px; font-size: 13px; border-radius: 9px; }
+      .dock { height: 66px; padding: 10px 18px; grid-template-columns: 56px 1fr 168px 72px; gap: 10px; }
       .dock-btn { font-size: 13.5px; border-radius: 13px; }
       .dock-play { font-size: 15.5px; }
     }
@@ -1153,14 +1116,13 @@
               <span id="timeChip">0.0–0.0s</span>
             </div>
             <div class="meta-right">
-              <button id="btnTogglePt" class="pt-toggle-btn" onclick="togglePtVisibility()">👁️ PT</button>
+              <button id="btnTogglePt" class="pt-toggle-btn" onclick="togglePtMode()">🇧🇷 PT</button>
               <span id="srsChip" class="chip">Novo</span>
             </div>
           </div>
 
           <div id="phraseZone" class="phrase-zone">
             <div id="enText" class="en-text">Carregando módulos da planilha...</div>
-            <div id="ptText" class="pt-text">Aguarde um instante</div>
             <div class="eq-wrap">
               <div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
               <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
@@ -1182,21 +1144,12 @@
           </div>
         </div>
 
-        <!-- MAPA RÁPIDO + CONTADOR CLEAN CENTRALIZADO + PULSO -->
+        <!-- CAIXA INFERIOR ENXUTA (CONTADOR + MAPA DE NÚMEROS) -->
         <div class="lower-box">
-          <div class="map-head">
-            <span>MAPA RÁPIDO DO MÓDULO</span>
-            <span id="audioHint">YouTube pronto</span>
-          </div>
           <div id="loopBanner" class="loop-banner">
             <span id="loopCount" class="loop-count">Pronto</span>
           </div>
           <div id="mapGrid" class="map-grid"></div>
-          <div class="pulse-row">
-            <div class="pulse-item">✅ Riscadas<b id="pulseDone">0/0</b></div>
-            <div class="pulse-item">🔁 Repetições<b id="pulseReps">0</b></div>
-            <div class="pulse-item">⏱️ Exposição<b id="pulseExp">+0,0m</b></div>
-          </div>
         </div>
       </div>
 
@@ -1224,7 +1177,6 @@
         <div class="target-text">
           <div id="targetTag" class="target-tag">🎯 Frase-Alvo 1/1</div>
           <div id="targetEn" class="target-en">—</div>
-          <div id="targetPt" class="target-pt">—</div>
         </div>
         <div class="target-btns">
           <button class="mini-b" onclick="markTargetAndNext()">✓</button>
@@ -1340,7 +1292,8 @@
       lessonIdx: 0,
       phraseIdx: 0,
       srsOnly: false,
-      hidePt: false,
+      showPtMode: false,
+      ptCache: {},
       doneSet: new Set(),
       playMode: 'phrase',
       speeds: [1.0, 1.15, 1.25, 1.5, 1.75, 2.0, 0.85, 0.75],
@@ -1398,28 +1351,78 @@
         document.body.classList.add('light');
         syncThemeIcons();
       }
-      if (localStorage.getItem('esl_hide_pt') === '1') {
-        STATE.hidePt = true;
-      }
       syncPtToggleBtn();
       syncRecButton();
       setInterval(tickClocks, 1000);
       loadFromSheet();
     });
 
-    function togglePtVisibility() {
-      STATE.hidePt = !STATE.hidePt;
-      localStorage.setItem('esl_hide_pt', STATE.hidePt ? '1' : '0');
+    /* ===== ALTERNÂNCIA INGLÊS ↔ PORTUGUÊS COM TRADUÇÃO AUTOMÁTICA ===== */
+    function isValidPtText(txt) {
+      if (!txt) return false;
+      const s = String(txt).trim();
+      if (!s || /^[\d.,%\s-]+$/.test(s)) return false;
+      return s.length > 2;
+    }
+
+    function togglePtMode() {
+      STATE.showPtMode = !STATE.showPtMode;
       syncPtToggleBtn();
-      const ptEl = document.getElementById('ptText');
-      if (ptEl) ptEl.classList.toggle('is-hidden', STATE.hidePt);
+      updateDisplayedPhraseText();
     }
 
     function syncPtToggleBtn() {
       const btn = document.getElementById('btnTogglePt');
       if (!btn) return;
-      btn.textContent = STATE.hidePt ? '🙈 PT' : '👁️ PT';
-      btn.classList.toggle('hidden-pt', STATE.hidePt);
+      btn.textContent = STATE.showPtMode ? '🇺🇸 EN' : '🇧🇷 PT';
+      btn.classList.toggle('active-pt', STATE.showPtMode);
+    }
+
+    function updateDisplayedPhraseText() {
+      const p = currentPhrase();
+      const el = document.getElementById('enText');
+      if (!p || !el) return;
+
+      if (!STATE.showPtMode) {
+        el.textContent = p.en;
+        el.className = 'en-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
+        return;
+      }
+
+      el.className = 'en-text pt-mode' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
+
+      if (isValidPtText(p.pt)) {
+        el.textContent = p.pt;
+        return;
+      }
+
+      if (STATE.ptCache[p.row]) {
+        el.textContent = STATE.ptCache[p.row];
+        return;
+      }
+
+      el.textContent = 'Traduzindo para português...';
+      const targetRow = p.row;
+      fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(p.en) + '&langpair=en|pt-BR')
+        .then(r => r.json())
+        .then(data => {
+          const translated = data && data.responseData && data.responseData.translatedText
+            ? data.responseData.translatedText
+            : 'Tradução indisponível no momento.';
+          STATE.ptCache[targetRow] = translated;
+          const curr = currentPhrase();
+          const activeEl = document.getElementById('enText');
+          if (STATE.showPtMode && curr && curr.row === targetRow && activeEl) {
+            activeEl.textContent = translated;
+          }
+        })
+        .catch(() => {
+          const curr = currentPhrase();
+          const activeEl = document.getElementById('enText');
+          if (STATE.showPtMode && curr && curr.row === targetRow && activeEl) {
+            activeEl.textContent = 'Não foi possível traduzir agora.';
+          }
+        });
     }
 
     function loadFromSheet() {
@@ -1430,7 +1433,6 @@
           sel.innerHTML = '';
           if (!STATE.lessons.length) {
             document.getElementById('enText').textContent = 'Nenhum módulo encontrado na aba 5_Transcricao_Cobertura.';
-            document.getElementById('ptText').textContent = 'Verifique se há dados a partir da linha 6.';
             return;
           }
           STATE.lessons.forEach((l, i) => {
@@ -1467,20 +1469,12 @@
 
     function initOrLoadYoutubeForCurrentLesson() {
       const l = currentLesson();
-      const hint = document.getElementById('audioHint');
-      if (!l || !l.youtubeId) {
-        hint.textContent = 'Sem link YouTube neste módulo';
-        return;
-      }
-      if (!STATE.ytApiReady || typeof YT === 'undefined' || !YT.Player) {
-        hint.textContent = 'Carregando player YouTube...';
-        return;
-      }
+      if (!l || !l.youtubeId) return;
+      if (!STATE.ytApiReady || typeof YT === 'undefined' || !YT.Player) return;
 
       const startSec = l.phrases.length ? Math.floor(l.phrases[0].start) : 0;
 
       if (!STATE.ytPlayer) {
-        hint.textContent = 'Iniciando vídeo...';
         STATE.ytLoadedVideoId = l.youtubeId;
         STATE.ytPlayer = new YT.Player('ytPlayerDiv', {
           videoId: l.youtubeId,
@@ -1494,22 +1488,16 @@
           events: {
             onReady: () => {
               STATE.ytReady = true;
-              hint.textContent = 'YouTube pronto (' + l.code + ')';
               applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
-            },
-            onError: (ev) => {
-              hint.textContent = 'Erro vídeo YouTube (' + ev.data + ')';
             }
           }
         });
       } else if (STATE.ytReady && STATE.ytLoadedVideoId !== l.youtubeId) {
         STATE.ytLoadedVideoId = l.youtubeId;
         STATE.ytPlayer.cueVideoById({ videoId: l.youtubeId, startSeconds: startSec });
-        hint.textContent = 'YouTube pronto (' + l.code + ')';
       } else if (STATE.ytReady) {
         STATE.ytPlayer.seekTo(startSec, true);
         STATE.ytPlayer.pauseVideo();
-        hint.textContent = 'YouTube pronto (' + l.code + ')';
       }
     }
 
@@ -1636,7 +1624,6 @@
     function renderLoopBanner() {
       const banner = document.getElementById('loopBanner');
       const count = document.getElementById('loopCount');
-      const pulseReps = document.getElementById('pulseReps');
       if (!banner || !count) return;
       banner.className = 'loop-banner';
       if (STATE.playMode === 'dialogue') {
@@ -1647,17 +1634,14 @@
         } else {
           count.textContent = n > 0 ? (n + 'ª vez') : 'Pronto';
         }
-        if (pulseReps) pulseReps.textContent = n > 0 ? (n + 'ª') : '0';
       } else {
         const n = STATE.phraseLoopCount;
         if (STATE.isPlaying) {
           const vez = Math.max(1, n);
           banner.classList.add(STATE.inPauseGap ? 'pausing' : 'active');
           count.textContent = vez + 'ª vez';
-          if (pulseReps) pulseReps.textContent = vez + 'ª';
         } else {
           count.textContent = n > 0 ? (n + 'ª vez') : 'Pronto';
-          if (pulseReps) pulseReps.textContent = n > 0 ? (n + 'ª') : '0';
         }
       }
     }
@@ -1697,7 +1681,7 @@
       if (allDone && STATE.phraseIdx === list.length - 1 && !STATE.isPlaying) {
         zone.innerHTML =
           '<div class="done-card">' +
-          '<div style="font-size:17px;font-weight:800;color:var(--green);">✅ Módulo ' + l.code + ' concluído!</div>' +
+          '<div style="font-size:16px;font-weight:800;color:var(--green);">✅ Módulo ' + l.code + ' concluído!</div>' +
           '<div style="font-size:12px;color:var(--muted);">Todas as ' + list.length + ' falas foram praticadas.</div>' +
           '<div class="done-actions">' +
           '<button class="nav-btn" onclick="resetToStart(false)">🔄 Voltar ao Início</button>' +
@@ -1706,14 +1690,12 @@
           '</div>';
       } else {
         zone.innerHTML =
-          '<div id="enText" class="en-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '') + '"></div>' +
-          '<div id="ptText" class="pt-text' + (STATE.hidePt ? ' is-hidden' : '') + '"></div>' +
+          '<div id="enText" class="en-text"></div>' +
           '<div class="eq-wrap">' +
           '<div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>' +
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
           '</div>';
-        document.getElementById('enText').textContent = p.en;
-        document.getElementById('ptText').textContent = p.pt || '';
+        updateDisplayedPhraseText();
       }
 
       const isDone = STATE.doneSet.has(p.row);
@@ -1739,9 +1721,6 @@
         const label = done && !curr ? '✓' : String(i + 1).padStart(2, '0');
         return '<button class="' + cls + '" onclick="jumpToPhrase(' + i + ')">' + label + dot + '</button>';
       }).join('');
-
-      document.getElementById('pulseDone').textContent = STATE.doneSet.size + '/' + list.length;
-      document.getElementById('pulseExp').textContent = '+' + (STATE.totalSeconds / 60).toFixed(1).replace('.', ',') + 'm';
     }
 
     function syncActiveCardText() {
@@ -1749,16 +1728,7 @@
       const p = list[STATE.phraseIdx];
       if (!p) return;
 
-      const enEl = document.getElementById('enText');
-      const ptEl = document.getElementById('ptText');
-      if (enEl) {
-        enEl.textContent = p.en;
-        enEl.className = 'en-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
-      }
-      if (ptEl) {
-        ptEl.textContent = p.pt || '';
-        ptEl.classList.toggle('is-hidden', STATE.hidePt);
-      }
+      updateDisplayedPhraseText();
 
       document.getElementById('counterChip').textContent = String(STATE.phraseIdx + 1).padStart(2, '0') + '/' + String(list.length).padStart(2, '0');
       document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
@@ -1923,7 +1893,6 @@
         const p = currentPhrase();
         if (STATE.phraseLoopCount === 7 && p) {
           STATE.doneSet.add(p.row);
-          document.getElementById('pulseDone').textContent = STATE.doneSet.size + '/' + activePhrases().length;
           syncActiveCardText();
         }
         checkLoopMilestone(STATE.phraseLoopCount);
@@ -2118,7 +2087,6 @@
       if (STATE.timerActive) {
         STATE.totalSeconds++;
         document.getElementById('timerText').textContent = fmtTime(STATE.totalSeconds);
-        document.getElementById('pulseExp').textContent = '+' + (STATE.totalSeconds / 60).toFixed(1).replace('.', ',') + 'm';
       }
       if (STATE.tutorRunning && STATE.tutorRemaining > 0) {
         STATE.tutorRemaining--;
@@ -2246,7 +2214,6 @@
         '🎯 Frase-Alvo ' + ((STATE.tutorTargetIdx % l.phrases.length) + 1) + '/' + l.phrases.length +
         ((p.srs === 1 || p.srs === 2 || p.srs === 3) ? ' 🔥' : '');
       document.getElementById('targetEn').textContent = p.en;
-      document.getElementById('targetPt').textContent = p.pt || '';
     }
 
     function stepTarget(d) {
@@ -2291,7 +2258,7 @@
         })
         .esl_tutorChat({
           lessonCode: l.code,
-          phrases: l.phrases.slice(0, 40).map(p => ({ en: p.en, pt: p.pt })),
+          phrases: l.phrases.slice(0, 40).map(p => ({ en: p.en, pt: isValidPtText(p.pt) ? p.pt : '' })),
           priorityPhrases: prio.slice(0, 15).map(p => ({ en: p.en })),
           history: STATE.tutorHistory,
           userMessage: userMsg,
