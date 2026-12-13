@@ -507,7 +507,7 @@
       background: var(--amber);
     }
 
-    /* BOTÃO -5s CENTRALIZADO RENTE À BARRINHA DE SOM */
+    /* BOTÃO -3s CENTRALIZADO RENTE À BARRINHA DE SOM */
     .rewind-row {
       display: flex;
       justify-content: center;
@@ -1163,7 +1163,7 @@
               <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
             </div>
             <div class="rewind-row">
-              <button class="rewind-btn" onclick="rewindFiveSeconds()" title="Voltar 5 segundos na cena">⏪ -5s</button>
+              <button class="rewind-btn" onclick="rewindThreeSeconds()" title="Voltar 3 segundos na cena">⏪ -3s</button>
             </div>
           </div>
 
@@ -1734,7 +1734,7 @@
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
           '</div>' +
           '<div class="rewind-row">' +
-          '<button class="rewind-btn" onclick="rewindFiveSeconds()" title="Voltar 5 segundos na cena">⏪ -5s</button>' +
+          '<button class="rewind-btn" onclick="rewindThreeSeconds()" title="Voltar 3 segundos na cena">⏪ -3s</button>' +
           '</div>';
         updateDisplayedPhraseText();
       }
@@ -1803,8 +1803,8 @@
       });
     }
 
-    /* ===== VOLTAR 5 SEGUNDOS NA CENA ===== */
-    function rewindFiveSeconds() {
+    /* ===== VOLTAR 3 SEGUNDOS NA CENA ===== */
+    function rewindThreeSeconds() {
       const yt = STATE.ytPlayer;
       const p = currentPhrase();
       if (!yt || !STATE.ytReady || !yt.getCurrentTime || !p) {
@@ -1814,7 +1814,7 @@
 
       const curr = yt.getCurrentTime() || p.start;
       const minFloor = STATE.fullPlaying ? 0 : Math.max(0, p.start);
-      const target = Math.max(minFloor, curr - 5);
+      const target = Math.max(minFloor, curr - 3);
 
       if (STATE.inPauseGap) {
         clearTimeout(STATE.pauseTimeout);
