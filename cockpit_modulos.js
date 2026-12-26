@@ -1,7 +1,8 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V8.0 ROTATIVO (cockpit_modulos.js)
- * Painel Deep 2x3 + Cinema Travado + 14 Pílulas (≥85%) + Ditado + SRS Geral + Boletim
+ * COCKPIT DE INGLÊS (ESL) — V8.5 ROTATIVO (cockpit_modulos.js)
+ * Painel Deep 2x3 + Cinema Travado (Highlights Azuis) + 14 Pílulas (10q, ≥85%)
+ * + Ditado + SRS Geral + Boletim Padrão Alemão (B1 → C1)
  * ==============================================================================
  */
 
@@ -20,6 +21,8 @@
     cinemaSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
     cinemaSpeedIdx: 0,
     cinemaActiveIdx: 0,
+    cinemaHighlightsCache: {}, // { partCode: [ {phraseIdx, term, type, pt}, ... ] }
+    cinemaSavedTerms: {},      // { "term_lower": true }
 
     // Podcast hands-free
     podPlaying: false,
@@ -44,19 +47,19 @@
   };
 
   const PILLS_META = [
-    { id: 'b1',  num: 1,  name: 'Cloze & Lacunas',        sub: 'Vocabulário-chave (8q)' },
-    { id: 'b2',  num: 2,  name: 'Compreensão',            sub: 'Inferência textual (8q)' },
-    { id: 'b3',  num: 3,  name: 'Sintaxe & Ordem',        sub: 'Estrutura natural (8q)' },
-    { id: 'b4',  num: 4,  name: 'Tradução Ativa',         sub: 'PT → EN natural (8q)' },
-    { id: 'b5',  num: 5,  name: 'Sinônimos & Nuances',    sub: 'Escolha contextual (8q)' },
-    { id: 'b6',  num: 6,  name: 'Leitura Expandida',      sub: 'EN/PT + Holofote duplo' },
-    { id: 'b7',  num: 7,  name: 'Gramática & Raio-X',     sub: 'Explicação + Praticar' },
-    { id: 'b8',  num: 8,  name: 'Padrões & Looping',      sub: 'Estruturas úteis (8q)' },
-    { id: 'b9',  num: 9,  name: 'Desafio Interativo',     sub: 'Mix de mecânicas (8q)' },
-    { id: 'b10', num: 10, name: 'Revisão Relâmpago',      sub: 'Termos essenciais (8q)' },
-    { id: 'b11', num: 11, name: 'Phrasal Verbs (10×)',    sub: 'Saturação por item' },
-    { id: 'b12', num: 12, name: 'Collocations (10×)',     sub: 'Combinações nativas' },
-    { id: 'b13', num: 13, name: 'Idioms (10×)',           sub: 'Expressões idiomáticas' },
+    { id: 'b1',  num: 1,  name: 'Cloze & Lacunas',           sub: 'Vocabulário-chave (10q)' },
+    { id: 'b2',  num: 2,  name: 'Compreensão',               sub: 'Inferência textual (10q)' },
+    { id: 'b3',  num: 3,  name: 'Sintaxe & Ordem',           sub: 'Estrutura natural (10q)' },
+    { id: 'b4',  num: 4,  name: 'Tradução Ativa',            sub: 'PT → EN natural (10q)' },
+    { id: 'b5',  num: 5,  name: 'Sinônimos & Nuances',       sub: 'Escolha contextual (10q)' },
+    { id: 'b6',  num: 6,  name: 'Leitura Expandida',         sub: 'EN/PT + Holofote duplo' },
+    { id: 'b7',  num: 7,  name: 'Gramática & Raio-X',        sub: 'Explicação + Praticar (10q)' },
+    { id: 'b8',  num: 8,  name: 'Padrões & Looping',         sub: 'Estruturas úteis (10q)' },
+    { id: 'b9',  num: 9,  name: 'Desafio Interativo',        sub: 'Mix de mecânicas (10q)' },
+    { id: 'b10', num: 10, name: 'Revisão Relâmpago',         sub: 'Termos essenciais (10q)' },
+    { id: 'b11', num: 11, name: 'Phrasal Verbs (10×)',       sub: 'Saturação por item' },
+    { id: 'b12', num: 12, name: 'Collocations (10×)',        sub: 'Combinações nativas' },
+    { id: 'b13', num: 13, name: 'Idioms (10×)',              sub: 'Expressões idiomáticas' },
     { id: 'b14', num: 14, name: 'Connected Speech & Ditado', sub: '5× Linking + 10 Ditados' }
   ];
 
@@ -69,6 +72,14 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function escAttr(str) {
+    return escHtml(str).replace(/'/g, '&#39;');
+  }
+
+  function escRegex(str) {
+    return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   /* ==========================================================================
@@ -189,12 +200,12 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openCinema()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎬</span>' + renderRingHtml(prog.cinema || 0) + '</div>' +
-          '<div><div class="esl-deep-title">Cinema Contínuo</div><div class="esl-deep-sub">Vídeo travado + Holofote + Eco + Tap-to-Mine</div></div>' +
+          '<div><div class="esl-deep-title">Cinema Contínuo</div><div class="esl-deep-sub">Vídeo travado + Holofote + Eco + Expressões Azuis</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openExercisesHub()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">📝</span>' + renderRingHtml(exPct) + '</div>' +
-          '<div><div class="esl-deep-title">Exercícios (14 Pílulas)</div><div class="esl-deep-sub">Leitura, Gramática, Phrasals, Collocations, Idioms e Ditado</div></div>' +
+          '<div><div class="esl-deep-title">Exercícios (14 Pílulas)</div><div class="esl-deep-sub">10q por pílula • Phrasals, Collocations, Idioms e Ditado</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openSrsGeral()">' +
@@ -204,7 +215,7 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openBoletim()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">📊</span>' + renderRingHtml(100) + '</div>' +
-          '<div><div class="esl-deep-title">Boletim & Acervo</div><div class="esl-deep-sub">Meta 600h, histórico e Arquivar Vídeo Atual</div></div>' +
+          '<div><div class="esl-deep-title">Boletim & Acervo</div><div class="esl-deep-sub">Meta 600h, Termômetro SRS, Diário e Acervo</div></div>' +
         '</button>' +
       '</div>';
 
@@ -217,8 +228,106 @@
   }
 
   /* ==========================================================================
-   * 4. MODO CINEMA CONTÍNUO (TRAVADO NA PARTE + HOLOFOTE + ECO + TAP-TO-MINE)
+   * 4. MODO CINEMA CONTÍNUO (TRAVADO + HIGHLIGHTS AZUIS CLICÁVEIS + TAP-TO-MINE)
    * ========================================================================== */
+
+  function formatEnWithHighlights(text, idx, highlights) {
+    let html = escHtml(text);
+    const matches = (highlights || []).filter(h => Number(h.phraseIdx) === idx && h.term);
+    if (!matches.length) return html;
+
+    // Ordena termos maiores primeiro para evitar sobreposição parcial
+    matches.sort((a, b) => String(b.term).length - String(a.term).length);
+
+    matches.forEach(h => {
+      const termClean = String(h.term).trim();
+      if (!termClean) return;
+      const saved = Boolean(DEEP.cinemaSavedTerms[termClean.toLowerCase()]);
+      const re = new RegExp('(' + escRegex(escHtml(termClean)) + ')', 'i');
+      html = html.replace(re, function (m) {
+        return (
+          '<span class="esl-hi-term' + (saved ? ' is-saved' : '') + '" ' +
+            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para salvar no SRS)') + '" ' +
+            'onclick="event.stopPropagation();ESL_DEEP.mineHighlightTerm(this, ' + idx + ', \'' + escAttr(termClean) + '\', \'' + escAttr(h.pt || '') + '\')">' +
+            m + (saved ? ' ✓' : '') +
+          '</span>'
+        );
+      });
+    });
+
+    return html;
+  }
+
+  function renderCinemaSubsHtml(l) {
+    const highlights = DEEP.cinemaHighlightsCache[l.code] || [];
+    return l.phrases.map((p, idx) => {
+      const blindCls = DEEP.cinemaMode === 'blind' ? ' blind' : '';
+      const ptDisplay = DEEP.cinemaMode === 'en_pt' && p.pt
+        ? '<div class="esl-sub-pt">' + escHtml(p.pt) + '</div>'
+        : '';
+      const enFormatted = formatEnWithHighlights(p.en, idx, highlights);
+
+      return (
+        '<div class="esl-sub-line' + (idx === DEEP.cinemaActiveIdx ? ' active' : '') + blindCls + '" id="eslCinSub_' + idx + '" onclick="ESL_DEEP.cinemaSeekLine(' + idx + ')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+            '<div class="esl-sub-en" style="flex:1;">' + enFormatted + '</div>' +
+            '<button class="esl-mine-chip" title="Salvar frase inteira no 9_SRS_Geral_Acumulado" onclick="event.stopPropagation();ESL_DEEP.tapToMine(' + idx + ')">+ SRS</button>' +
+          '</div>' +
+          ptDisplay +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function fetchCinemaHighlights(l) {
+    if (!l || !l.phrases || !l.phrases.length) return;
+    if (DEEP.cinemaHighlightsCache[l.code]) return;
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok && Array.isArray(res.highlights)) {
+          DEEP.cinemaHighlightsCache[l.code] = res.highlights;
+          if (DEEP.activeView === 'cinema') {
+            const box = document.getElementById('eslCinemaSubs');
+            if (box) box.innerHTML = renderCinemaSubsHtml(l);
+          }
+        }
+      })
+      .withFailureHandler(() => {})
+      .esl_getCinemaHighlights({
+        partCode: l.code,
+        phrases: l.phrases.map(p => ({ en: p.en }))
+      });
+  }
+
+  function mineHighlightTerm(el, idx, term, ptShort) {
+    const l = app().currentLesson();
+    if (!l || !l.phrases[idx]) return;
+    const p = l.phrases[idx];
+    const key = String(term).toLowerCase();
+    DEEP.cinemaSavedTerms[key] = true;
+
+    if (el) {
+      el.classList.add('is-saved');
+      if (el.textContent.indexOf('✓') === -1) el.textContent = el.textContent + ' ✓';
+    }
+
+    const ptFinal = ptShort ? (ptShort + (p.pt ? ' • ' + p.pt : '')) : (p.pt || '');
+    app().showToast('⏳ Salvando "' + term + '" no SRS Geral...');
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.srsGeralSummary) app().STATE.srsGeralSummary = res.srsGeralSummary;
+        app().showToast('✅ "' + term + '" salvo no 9_SRS_Geral_Acumulado!');
+      })
+      .withFailureHandler(err => app().showToast('Erro ao salvar expressão: ' + err.message))
+      .esl_tapToMineSrs({
+        tema: app().STATE.videoTitle || l.title,
+        parte: l.code,
+        en: term + ' — ' + p.en,
+        pt: ptFinal
+      });
+  }
 
   function openCinema() {
     stopAllMedia();
@@ -231,20 +340,7 @@
 
     DEEP.cinemaActiveIdx = 0;
     const speedLabel = DEEP.cinemaSpeeds[DEEP.cinemaSpeedIdx] + 'x';
-
-    const subsHtml = l.phrases.map((p, idx) => {
-      const blindCls = DEEP.cinemaMode === 'blind' ? ' blind' : '';
-      const ptDisplay = DEEP.cinemaMode === 'en_pt' && p.pt ? '<div class="esl-sub-pt">' + escHtml(p.pt) + '</div>' : '';
-      return (
-        '<div class="esl-sub-line' + (idx === 0 ? ' active' : '') + blindCls + '" id="eslCinSub_' + idx + '" onclick="ESL_DEEP.cinemaSeekLine(' + idx + ')">' +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-            '<div class="esl-sub-en" style="flex:1;">' + escHtml(p.en) + '</div>' +
-            '<button class="esl-mine-chip" title="Salvar no 9_SRS_Geral_Acumulado" onclick="event.stopPropagation();ESL_DEEP.tapToMine(' + idx + ')">+ SRS</button>' +
-          '</div>' +
-          ptDisplay +
-        '</div>'
-      );
-    }).join('');
+    const subsHtml = renderCinemaSubsHtml(l);
 
     const html =
       '<div class="esl-cinema-layout">' +
@@ -268,6 +364,7 @@
 
     renderShell('🎬 Cinema Contínuo • ' + l.code, html, true);
     initCinemaPlayer(l);
+    fetchCinemaHighlights(l);
   }
 
   function initCinemaPlayer(l) {
@@ -336,7 +433,6 @@
 
     const curr = DEEP.cinemaPlayer.getCurrentTime() || 0;
     if (curr >= l.partEnd - 0.1) {
-      // Concluiu a parte no Cinema!
       const prog = loadProgress();
       prog.cinema = 100;
       saveProgress(prog);
@@ -416,7 +512,20 @@
     DEEP.cinemaMode = mode;
     const l = app().currentLesson();
     if (!l) return;
-    openCinema();
+    const box = document.getElementById('eslCinemaSubs');
+    if (box) {
+      box.innerHTML = renderCinemaSubsHtml(l);
+      // Atualiza estado ativo dos 3 botões de modo
+      const btns = document.querySelectorAll('.esl-cinema-controls-card .esl-cinema-btn');
+      btns.forEach(b => {
+        const oc = b.getAttribute('onclick') || '';
+        if (oc.indexOf('cinemaSetMode') !== -1) {
+          b.classList.toggle('active', oc.indexOf("'" + mode + "'") !== -1);
+        }
+      });
+    } else {
+      openCinema();
+    }
   }
 
   function cinemaToggleEco() {
@@ -1130,13 +1239,13 @@
   }
 
   /* ==========================================================================
-   * 8. BOLETIM, ACERVO DE VÍDEOS & ARQUIVAR VÍDEO ATUAL
+   * 8. BOLETIM & ACERVO (PADRÃO VISUAL RICO DO ALEMÃO — B1 → C1)
    * ========================================================================== */
 
   function openBoletim() {
     stopAllMedia();
     DEEP.activeView = 'boletim';
-    renderShell('📊 Boletim & Acervo', '<div style="text-align:center;padding:30px;color:var(--esl-muted);">Carregando telemetria e acervo...</div>', true);
+    renderShell('📊 Boletim & Acervo', '<div style="text-align:center;padding:30px;color:var(--esl-muted);">Carregando telemetria, termômetro SRS e acervo...</div>', true);
 
     google.script.run
       .withSuccessHandler(data => {
@@ -1151,33 +1260,151 @@
   }
 
   function renderBoletimContent(d) {
-    const pct600 = Math.min(100, Math.round(((d.totalHours || 0) / (d.targetHours || 600)) * 100));
-    const acervoHtml = (d.acervo && d.acervo.length)
+    const totalH = Number(d.totalHours || 0);
+    const targetH = Number(d.targetHours || 600);
+    const pct600 = Math.min(100, Math.round((totalH / targetH) * 100));
+    const srs = d.srsSummary || { total: 0, dueToday: 0, dominadas: 0, fixacao: 0, alerta: 0 };
+    const th = d.srsThermometer || { dominadasPct: 0, fixacaoPct: 0, alertaPct: 0 };
+    const activeLesson = app().currentLesson();
+    const activeCode = activeLesson ? activeLesson.code : '';
+    const diarioAvg = Number(d.diarioAvg10 || 0);
+    const diarioPct = Math.min(100, Math.round(diarioAvg * 10));
+    const acervoLen = (d.acervo && d.acervo.length) || 0;
+
+    // 1. Banner de Travessia B1 → C1
+    const bannerHtml =
+      '<div class="esl-bol-section">' +
+        '<div class="esl-bol-banner-head">' +
+          '<div>' +
+            '<div class="esl-bol-kicker">TRAVESSIA DE IMERSÃO • INGLÊS (B1 → C1)</div>' +
+            '<h3 class="esl-bol-heading">' + totalH + 'h de ' + targetH + 'h de Exposição Real</h3>' +
+          '</div>' +
+          '<div class="esl-bol-bigpct">' + pct600 + '%</div>' +
+        '</div>' +
+        '<div class="esl-progress-track"><div class="esl-progress-fill" style="width:' + pct600 + '%;"></div></div>' +
+        '<div class="esl-bol-milestones">' +
+          '<span>0h (B1)</span><span>150h</span><span>300h (B2)</span><span>450h</span><span class="is-goal">600h (C1)</span>' +
+        '</div>' +
+      '</div>';
+
+    // 2. Grid 6 KPIs com barrinhas
+    const kpisHtml =
+      '<div class="esl-boletim-kpis">' +
+        '<div class="esl-kpi-box">' +
+          '<div class="esl-kpi-top"><span class="esl-kpi-lbl">⏱️ Exposição Total</span><span class="esl-kpi-pill">' + pct600 + '%</span></div>' +
+          '<div class="esl-kpi-val">' + totalH + 'h <span>/ ' + targetH + 'h</span></div>' +
+          '<div class="esl-kpi-bar"><div class="esl-kpi-bar-fill" style="width:' + pct600 + '%;"></div></div>' +
+          '<div class="esl-kpi-sub">Meta de escuta ativa</div>' +
+        '</div>' +
+
+        '<div class="esl-kpi-box">' +
+          '<div class="esl-kpi-top"><span class="esl-kpi-lbl">📅 Dias Efetivos</span><span class="esl-kpi-pill is-green">Ativo</span></div>' +
+          '<div class="esl-kpi-val">' + (d.effectiveDays || 0) + ' <span>dias</span></div>' +
+          '<div class="esl-kpi-bar"><div class="esl-kpi-bar-fill is-green" style="width:' + Math.min(100, (d.effectiveDays || 0) * 2) + '%;"></div></div>' +
+          '<div class="esl-kpi-sub">Consistência na telemetria</div>' +
+        '</div>' +
+
+        '<div class="esl-kpi-box">' +
+          '<div class="esl-kpi-top"><span class="esl-kpi-lbl">🧠 SRS Acumulado</span><span class="esl-kpi-pill is-amber">' + srs.dueToday + ' hoje</span></div>' +
+          '<div class="esl-kpi-val">' + srs.total + ' <span>frases</span></div>' +
+          '<div class="esl-kpi-bar"><div class="esl-kpi-bar-fill is-amber" style="width:' + Math.min(100, srs.total ? 100 : 0) + '%;"></div></div>' +
+          '<div class="esl-kpi-sub">Memória permanente (Aba 9)</div>' +
+        '</div>' +
+
+        '<div class="esl-kpi-box">' +
+          '<div class="esl-kpi-top"><span class="esl-kpi-lbl">🏆 Domínio SRS</span><span class="esl-kpi-pill is-green">' + th.dominadasPct + '%</span></div>' +
+          '<div class="esl-kpi-val">' + srs.dominadas + ' <span>notas 4–5</span></div>' +
+          '<div class="esl-kpi-bar"><div class="esl-kpi-bar-fill is-green" style="width:' + th.dominadasPct + '%;"></div></div>' +
+          '<div class="esl-kpi-sub">Retenção consolidada</div>' +
+        '</div>' +
+
+        '<div class="esl-kpi-box">' +
+          '<div class="esl-kpi-top"><span class="esl-kpi-lbl">🎙️ Diário Tutor IA</span><span class="esl-kpi-pill">' + (d.diarioCount || 0) + ' sess.</span></div>' +
+          '<div class="esl-kpi-val">' + diarioAvg + ' <span>/ 10</span></div>' +
+          '<div class="esl-kpi-bar"><div class="esl-kpi-bar-fill" style="width:' + diarioPct + '%;"></div></div>' +
+          '<div class="esl-kpi-sub">Engajamento + Assertividade</div>' +
+        '</div>' +
+
+        '<div class="esl-kpi-box">' +
+          '<div class="esl-kpi-top"><span class="esl-kpi-lbl">🎬 Vídeos Concluídos</span><span class="esl-kpi-pill is-green">Acervo</span></div>' +
+          '<div class="esl-kpi-val">' + acervoLen + ' <span>vlogs</span></div>' +
+          '<div class="esl-kpi-bar"><div class="esl-kpi-bar-fill is-green" style="width:' + Math.min(100, acervoLen * 10) + '%;"></div></div>' +
+          '<div class="esl-kpi-sub">Histórico em 7_Acervo_Videos</div>' +
+        '</div>' +
+      '</div>';
+
+    // 3. Termômetro da Memória SRS (3 cores)
+    const thermoHtml =
+      '<div class="esl-bol-section">' +
+        '<div class="esl-thermo-head">' +
+          '<div style="font-size:14px;font-weight:800;">🌡️ Termômetro da Memória (SRS Geral)</div>' +
+          '<button class="esl-nav-btn" onclick="ESL_DEEP.openSrsGeral(\'due\')">Revisar Hoje (' + srs.dueToday + ') ▶</button>' +
+        '</div>' +
+        '<div class="esl-thermo-bar">' +
+          '<div class="esl-thermo-seg is-dom" style="width:' + th.dominadasPct + '%;"></div>' +
+          '<div class="esl-thermo-seg is-fix" style="width:' + th.fixacaoPct + '%;"></div>' +
+          '<div class="esl-thermo-seg is-ale" style="width:' + th.alertaPct + '%;"></div>' +
+        '</div>' +
+        '<div class="esl-thermo-legend">' +
+          '<span><span class="esl-dot is-dom"></span>Dominadas (4–5): ' + th.dominadasPct + '% (' + srs.dominadas + ')</span>' +
+          '<span><span class="esl-dot is-fix"></span>Fixação (3): ' + th.fixacaoPct + '% (' + srs.fixacao + ')</span>' +
+          '<span><span class="esl-dot is-ale"></span>Alerta (1–2): ' + th.alertaPct + '% (' + srs.alerta + ')</span>' +
+        '</div>' +
+      '</div>';
+
+    // 4. Mapa das Partes do Vídeo Atual (P1–Pn)
+    const parts = d.activeParts || [];
+    const partsHtml = parts.length
+      ? '<div class="esl-bol-section">' +
+          '<div style="font-size:14px;font-weight:800;">🗺️ Mapa das Partes do Vídeo Atual</div>' +
+          '<div class="esl-parts-map">' +
+            parts.map(pt =>
+              '<div class="esl-part-tile' + (pt.code === activeCode ? ' is-active' : '') + '">' +
+                '<div class="esl-part-tile-code">' + escHtml(pt.code) + '</div>' +
+                '<div class="esl-part-tile-meta">' + pt.total + ' falas</div>' +
+              '</div>'
+            ).join('') +
+          '</div>' +
+        '</div>'
+      : '';
+
+    // 5. Diário de Conversação (últimas avaliações do Tutor IA)
+    const diarioList = d.diario || [];
+    const diarioHtml = diarioList.length
+      ? '<div class="esl-bol-section">' +
+          '<div style="font-size:14px;font-weight:800;margin-bottom:8px;">🎙️ Diário de Conversação (8_Diario_Conversacao)</div>' +
+          diarioList.slice(0, 6).map(item =>
+            '<div class="esl-acervo-item">' +
+              '<div><b>' + escHtml(item.parte) + ' • ' + escHtml(item.tema) + '</b> <small style="color:var(--esl-muted);">(' + escHtml(item.data) + ')</small>' +
+              '<div style="font-size:12.5px;color:var(--esl-muted);margin-top:3px;">' + escHtml(item.dica) + '</div></div>' +
+              '<span class="esl-kpi-pill">' + (item.engajamento + item.assertividade) + '/10</span>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      : '';
+
+    // 6. Arquitetura Rotativa + Acervo
+    const acervoHtml = acervoLen
       ? d.acervo.map(v =>
           '<div class="esl-acervo-item">' +
-            '<div><b>' + escHtml(v.titulo) + '</b><br><small style="color:var(--esl-muted);">' + escHtml(v.data) + ' • ' + escHtml(v.partes) + ' • ' + v.falas + ' falas • SRS ' + v.mediaSrs + '</small></div>' +
+            '<div><b>' + escHtml(v.titulo) + '</b><br><small style="color:var(--esl-muted);">' + escHtml(v.data) + ' • ' + escHtml(v.partes) + ' • ' + v.falas + ' falas • Diário ' + v.mediaDiario + '</small></div>' +
             (v.url ? '<a href="' + escHtml(v.url) + '" target="_blank" class="esl-nav-btn" style="text-decoration:none;">▶ YT</a>' : '') +
           '</div>'
         ).join('')
-      : '<div style="font-size:13px;color:var(--esl-muted);padding:8px 0;">Nenhum vídeo arquivado ainda em 7_Acervo_Videos.</div>';
+      : '<div style="font-size:13px;color:var(--esl-muted);padding:4px 0;">Nenhum vídeo arquivado ainda em 7_Acervo_Videos.</div>';
 
-    const html =
-      '<div class="esl-boletim-kpis">' +
-        '<div class="esl-kpi-box"><div class="esl-kpi-val">' + d.totalHours + 'h</div><div class="esl-kpi-lbl">Meta 600h (' + pct600 + '%)</div></div>' +
-        '<div class="esl-kpi-box"><div class="esl-kpi-val">' + d.effectiveDays + '</div><div class="esl-kpi-lbl">Dias Efetivos</div></div>' +
-        '<div class="esl-kpi-box"><div class="esl-kpi-val">' + (d.srsSummary ? d.srsSummary.total : 0) + '</div><div class="esl-kpi-lbl">Frases no SRS Geral</div></div>' +
-      '</div>' +
-
-      '<div class="esl-dict-card" style="margin-bottom:12px;">' +
+    const rotativaHtml =
+      '<div class="esl-bol-section">' +
         '<div style="font-size:14px;font-weight:800;margin-bottom:6px;">📦 Arquitetura Rotativa</div>' +
         '<div style="font-size:12.5px;color:var(--esl-muted);margin-bottom:10px;">Ao concluir todas as partes deste vlog, arquive-o em <b>7_Acervo_Videos</b> e limpe a arena rotativa preservando 100% do seu SRS Geral e Telemetria.</div>' +
         '<button class="esl-cinema-btn active" style="width:100%;" onclick="ESL_DEEP.archiveCurrentVideo()">📦 Arquivar Vídeo Atual & Preparar Novo</button>' +
       '</div>' +
+      '<div class="esl-bol-section">' +
+        '<div style="font-size:14px;font-weight:800;margin-bottom:8px;">🎬 Acervo de Vídeos Concluídos (7_Acervo_Videos)</div>' +
+        acervoHtml +
+      '</div>';
 
-      '<div style="font-size:14px;font-weight:800;margin:6px 0 8px;">🎬 Acervo de Vídeos Concluídos (7_Acervo_Videos)</div>' +
-      acervoHtml;
-
-    renderShell('📊 Boletim & Acervo', html, true);
+    renderShell('📊 Boletim & Acervo', bannerHtml + kpisHtml + thermoHtml + partsHtml + diarioHtml + rotativaHtml, true);
   }
 
   function archiveCurrentVideo() {
@@ -1245,6 +1472,7 @@
     cinemaSetMode,
     cinemaToggleEco,
     tapToMine,
+    mineHighlightTerm,
     openPodcast,
     togglePodcast,
     stopPodcast,
