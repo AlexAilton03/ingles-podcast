@@ -1,6 +1,7 @@
 /* ==========================================================================
-   COCKPIT DE INGLÊS (ESL) — V8.0 ROTATIVO (MODULAR CSS)
+   COCKPIT DE INGLÊS (ESL) — V8.5 ROTATIVO (MODULAR CSS — FUSÃO COMPLETA)
    Saturação + Painel Deep 2x3 + Cinema Travado + 14 Pílulas + Ditado + SRS
+   + Boletim Padrão Alemão + Expressões Azuis Clicáveis + Tela Vertical
    ========================================================================== */
 
 :root {
@@ -12,6 +13,8 @@
   --esl-muted: #64748b;
   --esl-primary: #4f46e5;
   --esl-primary-soft: #eef2ff;
+  --esl-blue: #2563eb;
+  --esl-blue-soft: #dbeafe;
   --esl-success: #10b981;
   --esl-success-soft: #ecfdf5;
   --esl-warn: #f59e0b;
@@ -35,6 +38,8 @@ body.dark-mode,
   --esl-muted: #94a3b8;
   --esl-primary: #6366f1;
   --esl-primary-soft: rgba(99, 102, 241, 0.16);
+  --esl-blue: #60a5fa;
+  --esl-blue-soft: rgba(59, 130, 246, 0.22);
   --esl-success: #34d399;
   --esl-success-soft: rgba(16, 185, 129, 0.16);
   --esl-warn: #fbbf24;
@@ -47,7 +52,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   1. BARRA SUPERIOR (BOTÃO PAINEL DEEP) & BARRA DE CARREGAMENTO V5.7.3
+1. BARRA SUPERIOR (BOTÃO PAINEL DEEP) & BARRA DE CARREGAMENTO V5.7.3
    ========================================================================== */
 
 .esl-btn-deep {
@@ -107,7 +112,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   2. AJUSTES DA TELA DE SATURAÇÃO (VÍDEO MAIOR + MAPA COM SCROLL + TRIMMER)
+2. AJUSTES DA TELA DE SATURAÇÃO (VÍDEO + TRADUÇÃO SIMULTÂNEA + TRIMMER)
    ========================================================================== */
 
 .esl-sat-video-box {
@@ -132,6 +137,29 @@ body.dark-mode,
   background: var(--esl-card);
   border: 1px solid var(--esl-border);
   box-shadow: var(--esl-shadow);
+}
+
+/* Tradução Simultânea (EN em cima + PT menor e acinzentado embaixo) */
+.esl-en-main {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.48;
+  color: var(--esl-text);
+}
+
+.esl-pt-sub,
+.phrase-pt-sub {
+  display: block;
+  margin-top: 5px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--esl-muted);
+}
+
+.esl-pt-sub.is-hidden,
+.phrase-pt-sub.is-hidden {
+  display: none;
 }
 
 .esl-sat-map-scroll {
@@ -225,7 +253,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   3. OVERLAY DE VIEWS FULL-SCREEN & TOPBAR DE NAVEGAÇÃO EM 2 NÍVEIS
+3. OVERLAY DE VIEWS FULL-SCREEN & TOPBAR DE NAVEGAÇÃO EM 2 NÍVEIS
    ========================================================================== */
 
 .esl-overlay-view {
@@ -291,7 +319,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   4. PAINEL DEEP (GRADE 2x3 PREENCHENDO 100% DA TELA DO TABLET)
+4. PAINEL DEEP (GRADE 2x3 PREENCHENDO 100% DA TELA DO TABLET)
    ========================================================================== */
 
 .esl-deep-grid {
@@ -380,7 +408,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   5. MODO CINEMA CONTÍNUO (VÍDEO MAIOR + CONTROLES GRANDES + LEGENDAS SCROLL)
+5. MODO CINEMA CONTÍNUO (AJUSTADO P/ TELA VERTICAL + EXPRESSÕES AZUIS)
    ========================================================================== */
 
 .esl-cinema-layout {
@@ -390,18 +418,32 @@ body.dark-mode,
   gap: 10px;
   min-height: 0;
   overflow: hidden;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
 .esl-cinema-video-wrap {
   width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
   aspect-ratio: 16 / 9;
-  min-height: 240px;
+  min-height: 200px;
   max-height: 38vh;
   border-radius: var(--esl-radius);
   overflow: hidden;
   background: #000;
   flex-shrink: 0;
   box-shadow: var(--esl-shadow);
+  position: relative;
+}
+
+.esl-cinema-video-wrap iframe,
+.esl-cinema-video-wrap > div {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+  display: block;
 }
 
 .esl-cinema-controls-card {
@@ -424,12 +466,12 @@ body.dark-mode,
 .esl-cinema-btn {
   flex: 1;
   min-width: 92px;
-  padding: 11px 10px;
+  padding: 10px 10px;
   border-radius: 10px;
   border: 1px solid var(--esl-border);
   background: var(--esl-card-soft);
   color: var(--esl-text);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -493,19 +535,35 @@ body.dark-mode,
   filter: none;
 }
 
+/* Expressões destacadas em AZUL CLICÁVEL (Phrasal Verbs / Collocations / Idioms) */
+.esl-hi-term,
 .esl-mine-chip {
-  display: inline-block;
+  display: inline;
   padding: 1px 6px;
   border-radius: 6px;
-  background: var(--esl-warn-soft);
-  border-bottom: 2px dashed var(--esl-warn);
-  color: var(--esl-text);
+  background: var(--esl-blue-soft);
+  border-bottom: 1.5px dashed var(--esl-blue);
+  color: var(--esl-blue);
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.esl-hi-term:hover,
+.esl-mine-chip:hover {
+  background: var(--esl-blue);
+  color: #ffffff;
+}
+
+.esl-hi-term.is-saved,
+.esl-mine-chip.is-saved {
+  background: var(--esl-success-soft);
+  border-bottom-color: var(--esl-success);
+  color: var(--esl-success);
 }
 
 /* ==========================================================================
-   6. HUB DE EXERCÍCIOS (14 PÍLULAS NUMERADAS 2x7 FULL-SCREEN)
+6. HUB DE EXERCÍCIOS (14 PÍLULAS NUMERADAS 2x7 FULL-SCREEN)
    ========================================================================== */
 
 .esl-ex-hub-grid {
@@ -578,7 +636,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   7. BLOCO 6 (LEITURA LONGA COM SCROLL INTERNO) & BLOCO 7 (FILTRO PRATICAR)
+7. BLOCO 6 (LEITURA LONGA COM SCROLL INTERNO) & BLOCO 7 (FILTRO PRATICAR)
    ========================================================================== */
 
 .esl-reading-stack {
@@ -650,7 +708,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   8. PÍLULA 14 — DITADO DE OUTPUT ESCRITO (QUADRADINHOS + CONFETES)
+8. PÍLULA 14 — DITADO DE OUTPUT ESCRITO (QUADRADINHOS + CONFETES)
    ========================================================================== */
 
 .esl-dict-card {
@@ -705,7 +763,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-   9. SRS GERAL FLASHCARD (9_SRS_GERAL_ACUMULADO) & BOLETIM / ACERVO
+9. SRS GERAL FLASHCARD (9_SRS_GERAL_ACUMULADO)
    ========================================================================== */
 
 .esl-flashcard {
@@ -761,32 +819,248 @@ body.dark-mode,
   cursor: pointer;
 }
 
+/* ==========================================================================
+10. BOLETIM & ACERVO — PADRÃO VISUAL RICO DO ALEMÃO (B1 → C1)
+   ========================================================================== */
+
+.esl-bol-section {
+  background: var(--esl-card);
+  border: 1px solid var(--esl-border);
+  border-radius: var(--esl-radius);
+  padding: 16px 18px;
+  box-shadow: var(--esl-shadow);
+  margin-bottom: 14px;
+}
+
+.esl-bol-banner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.esl-bol-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--esl-primary);
+  margin-bottom: 2px;
+}
+
+.esl-bol-heading {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--esl-text);
+  margin: 0;
+}
+
+.esl-bol-bigpct {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--esl-primary);
+  line-height: 1;
+}
+
+.esl-progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--esl-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.esl-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--esl-primary), #3b82f6);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.esl-bol-milestones {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--esl-muted);
+  margin-top: 7px;
+}
+
+.esl-bol-milestones .is-goal {
+  color: var(--esl-success);
+  font-weight: 800;
+}
+
 .esl-boletim-kpis {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
 
 .esl-kpi-box {
-  padding: 14px 10px;
+  padding: 14px 14px;
   border-radius: 14px;
   background: var(--esl-card);
   border: 1px solid var(--esl-border);
-  text-align: center;
+  box-shadow: var(--esl-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.esl-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.esl-kpi-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--esl-muted);
+}
+
+.esl-kpi-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--esl-primary-soft);
+  color: var(--esl-primary);
+}
+
+.esl-kpi-pill.is-green {
+  background: var(--esl-success-soft);
+  color: var(--esl-success);
+}
+
+.esl-kpi-pill.is-amber {
+  background: var(--esl-warn-soft);
+  color: #b45309;
 }
 
 .esl-kpi-val {
   font-size: 20px;
   font-weight: 900;
-  color: var(--esl-primary);
+  color: var(--esl-text);
+  line-height: 1.1;
 }
 
-.esl-kpi-lbl {
+.esl-kpi-val span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--esl-muted);
+}
+
+.esl-kpi-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--esl-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.esl-kpi-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--esl-primary);
+}
+
+.esl-kpi-bar-fill.is-amber { background: var(--esl-warn); }
+.esl-kpi-bar-fill.is-green { background: var(--esl-success); }
+
+.esl-kpi-sub {
   font-size: 11.5px;
   color: var(--esl-muted);
-  margin-top: 3px;
 }
+
+/* Mapa das Partes (P1–Pn) */
+.esl-parts-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.esl-part-tile {
+  background: var(--esl-card-soft);
+  border: 1px solid var(--esl-border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.esl-part-tile:hover {
+  border-color: var(--esl-primary);
+}
+
+.esl-part-tile.is-active {
+  background: var(--esl-primary);
+  color: #ffffff;
+  border-color: var(--esl-primary);
+}
+
+.esl-part-tile-code {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.esl-part-tile-meta {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* Termômetro da Memória (SRS Global) */
+.esl-thermo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.esl-thermo-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--esl-border);
+}
+
+.esl-thermo-seg.is-dom { background: var(--esl-success); }
+.esl-thermo-seg.is-fix { background: var(--esl-warn); }
+.esl-thermo-seg.is-ale { background: var(--esl-danger); }
+
+.esl-thermo-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--esl-muted);
+}
+
+.esl-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.esl-dot.is-dom { background: var(--esl-success); }
+.esl-dot.is-fix { background: var(--esl-warn); }
+.esl-dot.is-ale { background: var(--esl-danger); }
 
 .esl-acervo-item {
   display: flex;
@@ -795,17 +1069,37 @@ body.dark-mode,
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
-  background: var(--esl-card);
+  background: var(--esl-card-soft);
   border: 1px solid var(--esl-border);
   margin-bottom: 8px;
 }
 
-/* Responsividade para celulares menores */
+/* ==========================================================================
+11. RESPONSIVIDADE (TABLET, CELULAR & MONITOR VERTICAL)
+   ========================================================================== */
+
+@media (max-width: 820px) {
+  .esl-boletim-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .esl-cinema-video-wrap {
+    max-height: 34vh;
+  }
+}
+
 @media (max-width: 540px) {
   .esl-ex-hub-grid {
     grid-template-columns: 1fr;
   }
   .esl-boletim-kpis {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Monitor vertical / Tablet em pé (evita vídeo gigante desproporcional) */
+@media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 4/5) {
+  .esl-cinema-video-wrap {
+    max-width: 100%;
+    max-height: 32vh;
   }
 }
