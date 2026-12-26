@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inglês Podcast</title>
+  <title>Inglês Podcast — Cockpit V8.0</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="icon.jpeg" />
   <link rel="apple-touch-icon" href="icon.jpeg" />
@@ -11,6 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=8.0" />
   <style>
     :root {
       --bg: #0b1120;
@@ -89,7 +90,7 @@
       padding: 0 10px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
@@ -103,10 +104,17 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0 9px;
-      font-size: 12.5px;
+      padding: 0 8px;
+      font-size: 12px;
       font-weight: 700;
       outline: none;
+    }
+
+    .topbar .esl-btn-deep {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+      flex-shrink: 0;
     }
 
     .timer-pill {
@@ -114,14 +122,15 @@
       align-items: center;
       gap: 5px;
       height: 36px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .timer-dot {
@@ -138,7 +147,7 @@
 
     .btn-save {
       height: 36px;
-      padding: 0 12px;
+      padding: 0 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -147,6 +156,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
 
@@ -179,18 +189,18 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 7px;
+      padding: 7px 10px;
       min-height: 0;
       overflow-y: auto;
     }
 
-    /* PLAYER YOUTUBE TAMANHO NORMAL */
+    /* PLAYER YOUTUBE AMPLIADO (SEM ACHATAR) */
     .yt-shell {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 185px;
+      max-height: 220px;
       background: #000;
       border-radius: 13px;
       overflow: hidden;
@@ -244,13 +254,13 @@
       color: var(--accent);
     }
 
-    /* PAINEL DE CORTE INLINE */
+    /* GAVETA DE CORTE UNIFICADO V5.7.1 */
     .cut-drawer {
       display: none;
       background: var(--surface);
       border: 1px solid var(--amber);
       border-radius: 12px;
-      padding: 9px;
+      padding: 10px;
       flex-shrink: 0;
     }
 
@@ -258,54 +268,11 @@
       display: block;
     }
 
-    .cut-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .cut-box {
-      background: var(--surface-2);
-      border-radius: 9px;
-      padding: 6px;
-      text-align: center;
-    }
-
-    .cut-label {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .cut-ctrl {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-
-    .cut-val {
-      font-size: 12px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .nudge {
-      width: 28px;
-      height: 26px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .cut-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
+      margin-top: 8px;
     }
 
     .cut-act-btn {
@@ -334,16 +301,16 @@
 
     /* CARTÃO ÚNICO DE FOCO */
     .focus-card {
-      flex: 1;
-      min-height: 170px;
+      flex: 1 0 auto;
+      min-height: 175px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 7px;
     }
 
     .seg-bar {
@@ -419,15 +386,15 @@
       align-items: center;
       text-align: center;
       padding: 4px;
-      gap: 5px;
-      min-height: 70px;
+      gap: 6px;
+      min-height: 76px;
       overflow-y: auto;
     }
 
     .en-text {
       font-size: 14.5px;
       font-weight: 700;
-      line-height: 1.32;
+      line-height: 1.35;
       color: var(--text);
       transition: 0.2s;
     }
@@ -507,7 +474,7 @@
       background: var(--amber);
     }
 
-    /* BOTÃO -3s + CONTADOR LADO A LADO RENTE À BARRINHA */
+    /* BOTÃO -3s + CONTADOR */
     .rewind-wrap {
       display: flex;
       flex-direction: row;
@@ -571,21 +538,9 @@
       white-space: nowrap;
     }
 
-    .micro-counter.show {
-      display: inline-flex;
-    }
-
-    .micro-counter.warn-15 {
-      background: var(--sky-soft);
-      border-color: var(--sky);
-      color: var(--sky);
-    }
-
-    .micro-counter.alarm-25 {
-      background: var(--red-soft);
-      border-color: var(--red);
-      color: var(--red);
-    }
+    .micro-counter.show { display: inline-flex; }
+    .micro-counter.warn-15 { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); }
+    .micro-counter.alarm-25 { background: var(--red-soft); border-color: var(--red); color: var(--red); }
 
     /* BOTÕES ANTERIOR / RISCAR / PRÓXIMA */
     .nav-row {
@@ -655,16 +610,16 @@
       transform: translateY(-1px);
     }
 
-    /* CAIXA INFERIOR ENXUTA (APENAS CONTADOR + NÚMEROS) */
+    /* CAIXA INFERIOR COM MAPA DE FALAS + SCROLL VISÍVEL */
     .lower-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 6px 8px;
+      padding: 7px 9px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .loop-banner {
@@ -678,20 +633,9 @@
       transition: background 0.2s, border-color 0.2s;
     }
 
-    .loop-banner.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-
-    .loop-banner.pausing {
-      background: var(--amber-soft);
-      border-color: var(--amber);
-    }
-
-    .loop-banner.full {
-      background: var(--sky-soft);
-      border-color: var(--sky);
-    }
+    .loop-banner.active { background: var(--accent-soft); border-color: var(--accent); }
+    .loop-banner.pausing { background: var(--amber-soft); border-color: var(--amber); }
+    .loop-banner.full { background: var(--sky-soft); border-color: var(--sky); }
 
     .loop-count {
       font-size: 13px;
@@ -705,14 +649,16 @@
     .map-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
-      max-height: 52px;
+      gap: 5px;
+      max-height: 76px;
       overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
     }
 
     .map-pill {
       min-width: 28px;
-      height: 23px;
+      height: 24px;
       padding: 0 5px;
       border-radius: 6px;
       border: 1px solid var(--border);
@@ -727,17 +673,8 @@
       justify-content: center;
     }
 
-    .map-pill.curr {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .map-pill.done {
-      border-color: var(--green);
-      background: var(--green-soft);
-      color: var(--green);
-    }
+    .map-pill.curr { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .map-pill.done { border-color: var(--green); background: var(--green-soft); color: var(--green); }
 
     .map-dot {
       position: absolute;
@@ -776,24 +713,9 @@
       padding: 0 4px;
     }
 
-    .dock-play {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-size: 13px;
-    }
-
-    .dock-mode.hot {
-      border-color: var(--amber);
-      color: var(--amber);
-      background: var(--amber-soft);
-    }
-
-    .dock-mode.full {
-      border-color: var(--sky);
-      color: var(--sky);
-      background: var(--sky-soft);
-    }
+    .dock-play { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 13px; }
+    .dock-mode.hot { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+    .dock-mode.full { border-color: var(--sky); color: var(--sky); background: var(--sky-soft); }
 
     /* TELA DO TUTOR IA */
     .tutor-top {
@@ -831,11 +753,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .t-clock.warn {
-      background: var(--amber-soft);
-      border-color: var(--amber);
-      color: var(--amber);
-    }
+    .t-clock.warn { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
 
     .t-eval-btn {
       height: 34px;
@@ -897,17 +815,8 @@
       position: relative;
     }
 
-    .bubble.ai {
-      align-self: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .bubble.me {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #fff;
-    }
+    .bubble.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+    .bubble.me { align-self: flex-end; background: var(--accent); color: #fff; }
 
     .speak-btn {
       margin-top: 5px;
@@ -942,15 +851,8 @@
       flex-shrink: 0;
     }
 
-    .mic-btn.rec {
-      background: var(--red);
-      animation: pulse 1s infinite;
-    }
-
-    .mic-btn.busy {
-      background: var(--amber);
-      color: #111;
-    }
+    .mic-btn.rec { background: var(--red); animation: pulse 1s infinite; }
+    .mic-btn.busy { background: var(--amber); color: #111; }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
@@ -990,14 +892,14 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 1050;
     }
 
     .modal-bg.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -1022,12 +924,7 @@
       text-align: center;
     }
 
-    .score-card b {
-      display: block;
-      font-size: 22px;
-      color: var(--accent);
-      margin-top: 2px;
-    }
+    .score-card b { display: block; font-size: 22px; color: var(--accent); margin-top: 2px; }
 
     .modal-btns { display: flex; gap: 8px; }
 
@@ -1043,11 +940,7 @@
       cursor: pointer;
     }
 
-    .m-btn.primary {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-    }
+    .m-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
 
     .discard-link {
       display: block;
@@ -1076,9 +969,9 @@
       font-size: 12px;
       font-weight: 600;
       display: none;
-      z-index: 60;
+      z-index: 1100;
       width: 92%;
-      max-width: 420px;
+      max-width: 440px;
       text-align: center;
       line-height: 1.4;
       white-space: normal;
@@ -1086,34 +979,24 @@
 
     .toast.show { display: block; }
 
-    .done-card {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 6px 0;
-    }
+    .done-card { text-align: center; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
+    .done-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
-    .done-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-
-    /* ===== ADAPTAÇÃO AUTOMÁTICA PARA TABLET (11 POLEGADAS) ===== */
+    /* ===== ADAPTAÇÃO AUTOMÁTICA PARA TABLET (11 POLEGADAS / DEX) ===== */
     @media (min-width: 600px) {
       .app { max-width: 100%; }
       .topbar { height: 58px; padding: 0 18px; gap: 10px; }
-      .lesson-select, .timer-pill, .btn-save { height: 42px; font-size: 14px; border-radius: 12px; }
-      .sat-body { padding: 12px 18px; gap: 10px; }
-      .yt-shell { max-height: 290px; border-radius: 16px; }
+      .lesson-select, .timer-pill, .btn-save, .topbar .esl-btn-deep { height: 42px; font-size: 14px; border-radius: 12px; }
+      .topbar .esl-btn-deep { padding: 0 16px; }
+      .sat-body { padding: 12px 18px; gap: 11px; }
+      .yt-shell { max-height: 360px; border-radius: 16px; }
       .util-row { gap: 10px; }
       .util-btn { height: 40px; font-size: 13px; border-radius: 11px; }
-      .focus-card { padding: 14px 20px; gap: 10px; border-radius: 18px; }
+      .focus-card { padding: 16px 20px; gap: 11px; border-radius: 18px; }
       .seg-bar { height: 6px; gap: 4px; }
       .card-meta, .chip, .pt-toggle-btn { font-size: 12.5px; }
       .pt-toggle-btn { padding: 4px 12px; }
-      .en-text { font-size: 19px; line-height: 1.35; }
+      .en-text { font-size: 19.5px; line-height: 1.38; }
       .audio-prog { height: 7px; }
       .rewind-btn { height: 32px; padding: 0 16px; font-size: 12.5px; }
       .micro-counter { height: 32px; font-size: 12.5px; padding: 0 12px; }
@@ -1123,10 +1006,10 @@
       .srs-btn { height: 50px; border-radius: 12px; }
       .srs-btn b { font-size: 13px; }
       .srs-btn small { font-size: 10.5px; }
-      .lower-box { padding: 10px 16px; gap: 8px; border-radius: 14px; }
+      .lower-box { padding: 11px 16px; gap: 9px; border-radius: 14px; }
       .loop-banner { padding: 6px 14px; border-radius: 10px; }
       .loop-count { font-size: 16px; }
-      .map-grid { gap: 7px; max-height: 76px; }
+      .map-grid { gap: 7px; max-height: 112px; }
       .map-pill { min-width: 38px; height: 32px; font-size: 13px; border-radius: 9px; }
       .dock { height: 66px; padding: 10px 18px; grid-template-columns: 56px 1fr 168px 72px; gap: 10px; }
       .dock-btn { font-size: 13.5px; border-radius: 13px; }
@@ -1134,7 +1017,7 @@
     }
   </style>
 </head>
-<body>
+<body class="dark">
   <div class="app">
     <audio id="tutorAudioPlayer" playsinline webkit-playsinline preload="none" style="display:none"></audio>
 
@@ -1142,6 +1025,7 @@
     <div id="viewSat" class="view active">
       <div class="topbar">
         <select id="lessonSelect" class="lesson-select"></select>
+        <button id="btnOpenDeep" class="esl-btn-deep" onclick="openDeepPanel()">⚡ Painel Deep</button>
         <div id="timerPill" class="timer-pill">
           <span class="timer-dot"></span>
           <span id="timerText">00:00</span>
@@ -1163,23 +1047,26 @@
           <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
         </div>
 
-        <!-- GAVETA DE CORTE MANUAL -->
+        <!-- GAVETA DE CORTE UNIFICADO V5.7.1 -->
         <div id="cutDrawer" class="cut-drawer">
-          <div class="cut-grid">
-            <div class="cut-box">
-              <div class="cut-label">Início (s)</div>
-              <div class="cut-ctrl">
-                <button class="nudge" onclick="nudgeCut('start', -0.10)">−</button>
-                <span id="cutStartVal" class="cut-val">0.00</span>
-                <button class="nudge" onclick="nudgeCut('start', 0.10)">+</button>
+          <div class="esl-trimmer-box" style="margin-top:0;">
+            <div class="esl-trimmer-track-wrap" id="trimmerTrackWrap">
+              <div class="esl-trimmer-track" id="trimmerTrack">
+                <div class="esl-trimmer-range" id="trimmerRange"></div>
+                <div class="esl-trimmer-handle" id="trimmerHandleStart" data-which="start" title="Arrastar Início"></div>
+                <div class="esl-trimmer-handle" id="trimmerHandleEnd" data-which="end" title="Arrastar Fim"></div>
               </div>
             </div>
-            <div class="cut-box">
-              <div class="cut-label">Fim (s)</div>
-              <div class="cut-ctrl">
-                <button class="nudge" onclick="nudgeCut('end', -0.10)">−</button>
-                <span id="cutEndVal" class="cut-val">0.00</span>
-                <button class="nudge" onclick="nudgeCut('end', 0.10)">+</button>
+            <div class="esl-trimmer-controls">
+              <div class="esl-trimmer-group">
+                <button class="esl-trimmer-step" onclick="nudgeCut('start', -0.10)">−</button>
+                <span>Início: <b id="cutStartVal">0.00</b>s</span>
+                <button class="esl-trimmer-step" onclick="nudgeCut('start', 0.10)">+</button>
+              </div>
+              <div class="esl-trimmer-group">
+                <button class="esl-trimmer-step" onclick="nudgeCut('end', -0.10)">−</button>
+                <span>Fim: <b id="cutEndVal">0.00</b>s</span>
+                <button class="esl-trimmer-step" onclick="nudgeCut('end', 0.10)">+</button>
               </div>
             </div>
           </div>
@@ -1204,7 +1091,12 @@
           </div>
 
           <div id="phraseZone" class="phrase-zone">
-            <div id="enText" class="en-text">Carregando módulos da planilha...</div>
+            <div id="enText" class="en-text">
+              <div class="esl-loading-wrap">
+                <span class="esl-loading-text">CARREGANDO...</span>
+                <div class="esl-loading-track"><div id="eslLoadFill" class="esl-loading-fill" style="width:22%;"></div></div>
+              </div>
+            </div>
             <div class="eq-wrap">
               <div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
               <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
@@ -1230,7 +1122,7 @@
           </div>
         </div>
 
-        <!-- CAIXA INFERIOR ENXUTA (APENAS CONTADOR + NÚMEROS) -->
+        <!-- CAIXA INFERIOR (CONTADOR + MAPA DE FALAS COM SCROLL) -->
         <div class="lower-box">
           <div id="loopBanner" class="loop-banner">
             <span id="loopCount" class="loop-count">Pronto</span>
@@ -1251,7 +1143,10 @@
     <!-- ==================== VIEW 2: TUTOR IA ==================== -->
     <div id="viewTutor" class="view">
       <div class="tutor-top">
-        <button class="t-back" onclick="closeTutorView()">← Saturação</button>
+        <div style="display:flex;gap:5px;">
+          <button class="t-back" onclick="closeTutorView(true)">← Painel</button>
+          <button class="t-back" onclick="closeTutorView(false)">🏠 Saturação</button>
+        </div>
         <div id="tutorClock" class="t-clock">07:00</div>
         <div style="display:flex;gap:5px;">
           <button class="t-eval-btn" onclick="finishTutorSession()">🏁 Avaliar</button>
@@ -1278,6 +1173,10 @@
         <button class="send-btn" onclick="sendTutorMsg()">➤</button>
       </div>
     </div>
+
+    <!-- CONTAINER DO PAINEL DEEP, CINEMA, 14 PÍLULAS, SRS GERAL E BOLETIM -->
+    <div id="eslDeepRoot"></div>
+    <canvas id="esl-confetti-canvas"></canvas>
 
     <!-- MODAL GRAVAR EXPOSIÇÃO -->
     <div id="saveModal" class="modal-bg">
@@ -1313,7 +1212,7 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.0) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwNsw1uKEicUeMWYmdfjU74IXBJA7xixRV1VY1DiZJ85l-V1EyjZ39ZdBEDnJD_8Ub/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -1375,6 +1274,8 @@
 
     const STATE = {
       lessons: [],
+      videoTitle: '',
+      srsGeralSummary: { dueToday: 0, weak1to3: 0, total: 0 },
       lessonIdx: 0,
       phraseIdx: 0,
       srsOnly: false,
@@ -1413,7 +1314,7 @@
       rafId: null,
       playToken: 0,
 
-      // AudioContext (sininho de metas + Tutor IA)
+      // AudioContext
       audioCtx: null,
 
       // Tutor IA
@@ -1440,17 +1341,81 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
-      if (localStorage.getItem('esl_theme') === 'light') {
-        document.body.classList.add('light');
-        syncThemeIcons();
-      }
+      const savedTheme = localStorage.getItem('esl_theme') || 'dark';
+      applyThemeMode(savedTheme === 'light');
       syncPtToggleBtn();
       syncRecButton();
+      initTrimmerDrag();
       setInterval(tickClocks, 1000);
       loadFromSheet();
     });
 
-    /* ===== ALTERNÂNCIA INGLÊS ↔ PORTUGUÊS COM TRADUÇÃO AUTOMÁTICA ===== */
+    function openDeepPanel() {
+      if (window.ESL_DEEP && typeof window.ESL_DEEP.openPanel === 'function') {
+        stopAudio();
+        clearMicroLoopState(false);
+        window.ESL_DEEP.openPanel();
+      } else {
+        showToast('⏳ Carregando Painel Deep (cockpit_modulos.js)...');
+      }
+    }
+
+    /* ===== TRIMMER UNIFICADO (V5.7.1) ===== */
+    function updateTrimmerVisuals() {
+      const p = currentPhrase();
+      const l = currentLesson();
+      if (!p || !l) return;
+      const winStart = Math.max(0, (l.partStart !== undefined ? l.partStart : p.start) - 1);
+      const winEnd = Math.max(winStart + 10, (l.partEnd !== undefined ? l.partEnd : p.end) + 1);
+      const span = Math.max(1, winEnd - winStart);
+      const pctS = Math.max(0, Math.min(100, ((p.start - winStart) / span) * 100));
+      const pctE = Math.max(pctS + 1, Math.min(100, ((p.end - winStart) / span) * 100));
+
+      const r = document.getElementById('trimmerRange');
+      const hS = document.getElementById('trimmerHandleStart');
+      const hE = document.getElementById('trimmerHandleEnd');
+      if (r) { r.style.left = pctS + '%'; r.style.width = (pctE - pctS) + '%'; }
+      if (hS) hS.style.left = pctS + '%';
+      if (hE) hE.style.left = pctE + '%';
+    }
+
+    function initTrimmerDrag() {
+      const track = document.getElementById('trimmerTrack');
+      if (!track) return;
+      let dragging = null;
+
+      function onMove(clientX) {
+        if (!dragging) return;
+        const p = currentPhrase();
+        const l = currentLesson();
+        if (!p || !l) return;
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        const winStart = Math.max(0, (l.partStart !== undefined ? l.partStart : p.start) - 1);
+        const winEnd = Math.max(winStart + 10, (l.partEnd !== undefined ? l.partEnd : p.end) + 1);
+        const sec = Number((winStart + ratio * (winEnd - winStart)).toFixed(2));
+        if (dragging === 'start') p.start = Math.min(sec, Number((p.end - 0.25).toFixed(2)));
+        else p.end = Math.max(sec, Number((p.start + 0.25).toFixed(2)));
+        document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
+        document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
+        document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
+        updateTrimmerVisuals();
+      }
+
+      ['trimmerHandleStart', 'trimmerHandleEnd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('pointerdown', e => {
+          dragging = el.dataset.which;
+          el.setPointerCapture(e.pointerId);
+        });
+        el.addEventListener('pointermove', e => { if (dragging) onMove(e.clientX); });
+        el.addEventListener('pointerup', () => { dragging = null; });
+        el.addEventListener('pointercancel', () => { dragging = null; });
+      });
+    }
+
+    /* ===== ALTERNÂNCIA INGLÊS ↔ PORTUGUÊS ===== */
     function isValidPtText(txt) {
       if (!txt) return false;
       const s = String(txt).trim();
@@ -1483,16 +1448,8 @@
       }
 
       el.className = 'en-text pt-mode' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
-
-      if (isValidPtText(p.pt)) {
-        el.textContent = p.pt;
-        return;
-      }
-
-      if (STATE.ptCache[p.row]) {
-        el.textContent = STATE.ptCache[p.row];
-        return;
-      }
+      if (isValidPtText(p.pt)) { el.textContent = p.pt; return; }
+      if (STATE.ptCache[p.row]) { el.textContent = STATE.ptCache[p.row]; return; }
 
       el.textContent = 'Traduzindo para português...';
       const targetRow = p.row;
@@ -1519,13 +1476,28 @@
     }
 
     function loadFromSheet() {
+      let pct = 22;
+      const loadTimer = setInterval(() => {
+        const fill = document.getElementById('eslLoadFill');
+        if (!fill) { clearInterval(loadTimer); return; }
+        pct = Math.min(92, pct + (92 - pct) * 0.16);
+        fill.style.width = pct.toFixed(1) + '%';
+      }, 220);
+
       google.script.run
         .withSuccessHandler(data => {
-          STATE.lessons = data.lessons || [];
+          clearInterval(loadTimer);
+          const fill = document.getElementById('eslLoadFill');
+          if (fill) { fill.style.width = '100%'; fill.classList.add('done'); }
+
+          STATE.lessons = (data && data.lessons) || [];
+          STATE.videoTitle = (data && data.videoTitle) || '';
+          STATE.srsGeralSummary = (data && data.srsGeralSummary) || { dueToday: 0, weak1to3: 0, total: 0 };
+
           const sel = document.getElementById('lessonSelect');
           sel.innerHTML = '';
           if (!STATE.lessons.length) {
-            document.getElementById('enText').textContent = 'Nenhum módulo encontrado na aba 5_Transcricao_Cobertura.';
+            document.getElementById('enText').textContent = 'Nenhum vídeo ativo na aba 5. Importe um vlog pelo menu ⏱️ Cockpit ESL na planilha!';
             return;
           }
           STATE.lessons.forEach((l, i) => {
@@ -1538,6 +1510,7 @@
           selectLesson(0);
         })
         .withFailureHandler(err => {
+          clearInterval(loadTimer);
           showToast('Erro ao ler planilha: ' + err.message);
         })
         .esl_getInitialData();
@@ -1571,13 +1544,7 @@
         STATE.ytLoadedVideoId = l.youtubeId;
         STATE.ytPlayer = new YT.Player('ytPlayerDiv', {
           videoId: l.youtubeId,
-          playerVars: {
-            playsinline: 1,
-            rel: 0,
-            modestbranding: 1,
-            controls: 1,
-            start: startSec
-          },
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: startSec },
           events: {
             onReady: () => {
               STATE.ytReady = true;
@@ -1658,7 +1625,7 @@
       if (STATE.audioCtx.state === 'suspended') STATE.audioCtx.resume();
     }
 
-    /* ===== SININHO DE METAS (30x = 1x | 45, 60, 75... = 2x) ===== */
+    /* ===== SININHO DE METAS ===== */
     function playMilestoneChime(times) {
       try {
         ensureAudioCtx();
@@ -1684,33 +1651,21 @@
     }
 
     function checkLoopMilestone(count) {
-      if (count === 30) {
-        playMilestoneChime(1);
-        return true;
-      }
-      if (count >= 45 && (count - 30) % 15 === 0) {
-        playMilestoneChime(2);
-        return true;
-      }
+      if (count === 30) { playMilestoneChime(1); return true; }
+      if (count >= 45 && (count - 30) % 15 === 0) { playMilestoneChime(2); return true; }
       return false;
     }
 
-    /* ===== ALERTA CONTÍNUO DO MICRO-LOOP -3s (A PARTIR DA 25ª VEZ) ===== */
+    /* ===== MICRO-LOOP -3s ===== */
     function stopContinuousMicroAlarm() {
-      if (STATE.alarmIntervalId) {
-        clearInterval(STATE.alarmIntervalId);
-        STATE.alarmIntervalId = null;
-      }
+      if (STATE.alarmIntervalId) { clearInterval(STATE.alarmIntervalId); STATE.alarmIntervalId = null; }
     }
 
     function startContinuousMicroAlarm() {
       if (STATE.alarmIntervalId) return;
       playMilestoneChime(2);
       STATE.alarmIntervalId = setInterval(() => {
-        if (!STATE.microLoopActive || STATE.microLoopCount < 25) {
-          stopContinuousMicroAlarm();
-          return;
-        }
+        if (!STATE.microLoopActive || STATE.microLoopCount < 25) { stopContinuousMicroAlarm(); return; }
         playMilestoneChime(1);
       }, 1500);
     }
@@ -1729,7 +1684,6 @@
         counter.textContent = '';
         return;
       }
-
       const n = Math.max(1, STATE.microLoopCount);
       counter.textContent = '⏪ -3s: ' + n + 'x';
       counter.className = 'micro-counter show' + (isAlarm ? ' alarm-25' : (n >= 15 ? ' warn-15' : ''));
@@ -1750,13 +1704,8 @@
         STATE.inPauseGap = false;
         STATE.isPlaying = true;
         document.getElementById('btnPlay').textContent = '⏸ Pausar';
-        if (STATE.playMode === 'dialogue') {
-          STATE.fullLoopCount = 1;
-          playFullDialogue(true);
-        } else {
-          STATE.phraseLoopCount = 1;
-          playPhraseLoopStep();
-        }
+        if (STATE.playMode === 'dialogue') { STATE.fullLoopCount = 1; playFullDialogue(true); }
+        else { STATE.phraseLoopCount = 1; playPhraseLoopStep(); }
       }
     }
 
@@ -1791,18 +1740,13 @@
       }
       if (STATE.playMode === 'dialogue') {
         const n = STATE.fullLoopCount;
-        if (STATE.isPlaying && STATE.fullPlaying) {
-          banner.classList.add('full');
-          count.textContent = n + 'ª vez';
-        } else {
-          count.textContent = n > 0 ? (n + 'ª vez') : 'Pronto';
-        }
+        if (STATE.isPlaying && STATE.fullPlaying) { banner.classList.add('full'); count.textContent = n + 'ª vez'; }
+        else { count.textContent = n > 0 ? (n + 'ª vez') : 'Pronto'; }
       } else {
         const n = STATE.phraseLoopCount;
         if (STATE.isPlaying) {
-          const vez = Math.max(1, n);
           banner.classList.add(STATE.inPauseGap ? 'pausing' : 'active');
-          count.textContent = vez + 'ª vez';
+          count.textContent = Math.max(1, n) + 'ª vez';
         } else {
           count.textContent = n > 0 ? (n + 'ª vez') : 'Pronto';
         }
@@ -1844,11 +1788,11 @@
       if (allDone && STATE.phraseIdx === list.length - 1 && !STATE.isPlaying && !STATE.microLoopActive) {
         zone.innerHTML =
           '<div class="done-card">' +
-          '<div style="font-size:16px;font-weight:800;color:var(--green);">✅ Módulo ' + l.code + ' concluído!</div>' +
+          '<div style="font-size:16px;font-weight:800;color:var(--green);">✅ Parte ' + l.code + ' concluída!</div>' +
           '<div style="font-size:12px;color:var(--muted);">Todas as ' + list.length + ' falas foram praticadas.</div>' +
           '<div class="done-actions">' +
           '<button class="nav-btn" onclick="resetToStart(false)">🔄 Voltar ao Início</button>' +
-          '<button class="nav-btn next-ready" onclick="resetToStart(true)">▶️ Reiniciar do 01</button>' +
+          '<button class="nav-btn next-ready" onclick="openDeepPanel()">⚡ Ir ao Painel Deep</button>' +
           '</div>' +
           '</div>';
       } else {
@@ -1859,7 +1803,7 @@
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
           '</div>' +
           '<div class="rewind-wrap">' +
-          '<button class="rewind-btn" id="btnRewind3s" onclick="handleRewind3sClick()" title="Voltar 3s e ativar micro-loop (clique novamente para voltar ao play contínuo)">⏪ -3s</button>' +
+          '<button class="rewind-btn" id="btnRewind3s" onclick="handleRewind3sClick()" title="Voltar 3s e ativar micro-loop">⏪ -3s</button>' +
           '<span id="microLoopCounter" class="micro-counter">⏪ -3s: 1x</span>' +
           '</div>';
         updateDisplayedPhraseText();
@@ -1877,7 +1821,7 @@
 
       document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
       document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
-
+      updateTrimmerVisuals();
       renderLoopBanner();
 
       const mapGrid = document.getElementById('mapGrid');
@@ -1897,7 +1841,6 @@
       if (!p) return;
 
       updateDisplayedPhraseText();
-
       document.getElementById('counterChip').textContent = String(STATE.phraseIdx + 1).padStart(2, '0') + '/' + String(list.length).padStart(2, '0');
       document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
 
@@ -1917,12 +1860,12 @@
         const done = STATE.doneSet.has(list[i].row);
         const curr = i === STATE.phraseIdx;
         el.className = 'map-pill' + (curr ? ' curr' : (done ? ' done' : ''));
-        const dot = getMapDotHtml(list[i].srs);
-        el.innerHTML = (done && !curr ? '✓' : String(i + 1).padStart(2, '0')) + dot;
+        el.innerHTML = (done && !curr ? '✓' : String(i + 1).padStart(2, '0')) + getMapDotHtml(list[i].srs);
       });
 
       document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
       document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
+      updateTrimmerVisuals();
 
       SRS_GRADES.forEach(g => {
         const btn = document.getElementById('srs' + g);
@@ -1930,14 +1873,13 @@
       });
     }
 
-    /* ===== MICRO-LOOP -3s COM CONTADOR (15x AVISO | 25x+ ALERTA ATÉ DESLIGAR) ===== */
+    /* ===== MICRO-LOOP -3s ===== */
     function handleRewind3sClick() {
       if (STATE.microLoopActive) {
         clearMicroLoopState(true);
         showToast('Micro-loop -3s encerrado — voltando ao play contínuo!');
         return;
       }
-
       const yt = STATE.ytPlayer;
       const p = currentPhrase();
       if (!yt || !STATE.ytReady || !yt.getCurrentTime || !p) {
@@ -1988,19 +1930,13 @@
       renderMicroLoopUi();
       renderLoopBanner();
       applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
-      try {
-        yt.seekTo(STATE.microStartSec, true);
-        if (yt.playVideo) yt.playVideo();
-      } catch (e) {}
+      try { yt.seekTo(STATE.microStartSec, true); if (yt.playVideo) yt.playVideo(); } catch (e) {}
       monitorPlayback(token);
     }
 
     /* ===== MOTOR DE LOOPING YOUTUBE ===== */
     function togglePlay() {
-      if (STATE.isPlaying) {
-        stopAudio();
-        return;
-      }
+      if (STATE.isPlaying) { stopAudio(); return; }
       const l = currentLesson();
       const p = currentPhrase();
       if (!l || !p) return;
@@ -2122,9 +2058,7 @@
             playMilestoneChime(1);
             showToast('🔔 15x no -3s! Avalie ver em 🇧🇷 PT, abrir o Tutor IA ou clicar em ⏪ -3s para sair.');
           }
-          if (completedCount >= 25) {
-            startContinuousMicroAlarm();
-          }
+          if (completedCount >= 25) startContinuousMicroAlarm();
           const nextCount = completedCount + 1;
           STATE.pauseTimeout = setTimeout(() => {
             if (!STATE.isPlaying || token !== STATE.playToken || !STATE.microLoopActive) return;
@@ -2154,10 +2088,7 @@
         renderLoopBanner();
         const eq = document.getElementById('eqBars');
         if (eq) eq.className = 'eq-bars pausing';
-        if (fill) {
-          fill.className = 'audio-prog-fill pausing';
-          fill.style.width = '100%';
-        }
+        if (fill) { fill.className = 'audio-prog-fill pausing'; fill.style.width = '100%'; }
 
         const gapMs = STATE.phraseLoopCount >= 5 ? 1600 : 650;
         STATE.pauseTimeout = setTimeout(() => {
@@ -2196,10 +2127,7 @@
       stopAudio();
       clearMicroLoopState(false);
       STATE.phraseLoopCount = 0;
-      if (STATE.playMode === 'dialogue') {
-        STATE.fullStartFromZero = true;
-        STATE.fullLoopCount = 0;
-      }
+      if (STATE.playMode === 'dialogue') { STATE.fullStartFromZero = true; STATE.fullLoopCount = 0; }
       renderLoopBanner();
       if (wasPlaying || STATE.ytReady) togglePlay();
     }
@@ -2221,11 +2149,8 @@
         b.classList.add('full');
         STATE.fullStartFromZero = true;
         STATE.fullLoopCount = 0;
-        if (STATE.srsOnly) {
-          STATE.srsOnly = false;
-          renderAll();
-        }
-        showToast('Modo Looping do Módulo: toca o módulo inteiro em repetição contínua!');
+        if (STATE.srsOnly) { STATE.srsOnly = false; renderAll(); }
+        showToast('Modo Looping da Parte: toca a fatia inteira em repetição contínua!');
       }
       renderLoopBanner();
     }
@@ -2301,7 +2226,8 @@
       const labelText = SRS_LABELS[g] || ('Nível ' + g);
       google.script.run
         .withSuccessHandler(res => {
-          showToast(res.syncedSheet ? labelText + ' gravado na Col. K (' + l.code + ')!' : labelText + ' registrado no app!');
+          if (res && res.srsGeralSummary) STATE.srsGeralSummary = res.srsGeralSummary;
+          showToast(res.syncedSheet ? labelText + ' gravado na Aba 5 + 9_SRS_Geral!' : labelText + ' registrado!');
         })
         .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
         .esl_saveSrsGrade(l.code, p.en, g, Math.max(0, (p.idx || 1) - 1));
@@ -2311,6 +2237,7 @@
       const d = document.getElementById('cutDrawer');
       d.classList.toggle('open');
       document.getElementById('btnCutToggle').classList.toggle('on', d.classList.contains('open'));
+      if (d.classList.contains('open')) updateTrimmerVisuals();
     }
 
     function nudgeCut(which, delta) {
@@ -2377,17 +2304,14 @@
       const mins = (STATE.totalSeconds / 60).toFixed(2).replace('.', ',');
       const l = currentLesson();
       document.getElementById('saveSummary').innerHTML =
-        'Módulo: <b>' + (l ? l.code : '-') + '</b> • Início: <b>' + (STATE.sessionStartTime || nowHHmm()) + '</b><br>' +
+        'Parte: <b>' + (l ? l.code : '-') + '</b> • Início: <b>' + (STATE.sessionStartTime || nowHHmm()) + '</b><br>' +
         'Tempo total acumulado para somar no Dashboard: <b>' + mins + ' min</b> (' + fmtTime(STATE.totalSeconds) + ').';
       document.getElementById('saveModal').classList.add('open');
     }
 
     function cancelSaveModal() {
       closeModal('saveModal');
-      if (STATE.isRecording) {
-        STATE.timerActive = true;
-        syncRecButton();
-      }
+      if (STATE.isRecording) { STATE.timerActive = true; syncRecButton(); }
     }
 
     function discardSession() {
@@ -2427,7 +2351,7 @@
           btn.textContent = 'Somar na Planilha';
           showToast('Erro ao gravar: ' + err.message);
         })
-        .esl_logExposureTime(l ? l.code : 'M01', Math.max(15, STATE.totalSeconds), startTime);
+        .esl_logExposureTime(l ? l.code : 'P1', Math.max(15, STATE.totalSeconds), startTime);
     }
 
     /* ===== TUTOR IA EM INGLÊS ===== */
@@ -2452,6 +2376,7 @@
       stopAudio();
       clearMicroLoopState(false);
       startSessionRec(false);
+      if (window.ESL_DEEP && typeof window.ESL_DEEP.closeAll === 'function') window.ESL_DEEP.closeAll();
       document.getElementById('viewSat').classList.remove('active');
       document.getElementById('viewTutor').classList.add('active');
       STATE.tutorRunning = true;
@@ -2459,7 +2384,7 @@
       if (!STATE.tutorHistory.length) callTutorBackend('');
     }
 
-    function closeTutorView() {
+    function closeTutorView(backToDeep) {
       stopTutorSpeech();
       stopMicRecording(true);
       STATE.tutorRunning = false;
@@ -2467,6 +2392,9 @@
       document.getElementById('viewSat').classList.add('active');
       syncRecButton();
       renderAll();
+      if (backToDeep && window.ESL_DEEP && typeof window.ESL_DEEP.openPanel === 'function') {
+        window.ESL_DEEP.openPanel();
+      }
     }
 
     function renderTargetStrip() {
@@ -2486,10 +2414,7 @@
       renderTargetStrip();
     }
 
-    function markTargetAndNext() {
-      stepTarget(1);
-      showToast('Frase-alvo avançada!');
-    }
+    function markTargetAndNext() { stepTarget(1); showToast('Frase-alvo avançada!'); }
 
     function sendTutorMsg() {
       const inp = document.getElementById('chatInput');
@@ -2538,10 +2463,7 @@
         const b = document.createElement('button');
         b.className = 'speak-btn';
         b.textContent = '🔊 Ouvir';
-        b.onclick = () => {
-          unlockTutorAudioOnGesture();
-          speakEnglish(text);
-        };
+        b.onclick = () => { unlockTutorAudioOnGesture(); speakEnglish(text); };
         div.appendChild(document.createElement('br'));
         div.appendChild(b);
       }
@@ -2552,21 +2474,13 @@
     function stopTutorSpeech() {
       STATE.tutorSpeechSeq++;
       try {
-        if (STATE.tutorSourceNode) {
-          STATE.tutorSourceNode.onended = null;
-          STATE.tutorSourceNode.stop();
-        }
+        if (STATE.tutorSourceNode) { STATE.tutorSourceNode.onended = null; STATE.tutorSourceNode.stop(); }
       } catch (e) {}
       STATE.tutorSourceNode = null;
 
       const el = STATE.tutorAudioEl || document.getElementById('tutorAudioPlayer');
       if (el) {
-        try {
-          el.onended = null;
-          el.onerror = null;
-          el.pause();
-          el.currentTime = 0;
-        } catch (e) {}
+        try { el.onended = null; el.onerror = null; el.pause(); el.currentTime = 0; } catch (e) {}
       }
       if (STATE.tutorAudioUrl) {
         try { URL.revokeObjectURL(STATE.tutorAudioUrl); } catch (e) {}
@@ -2577,7 +2491,7 @@
       }
     }
 
-    function speakNativeFallback(text) {
+    function speakNativeFallback(text, rate) {
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
@@ -2585,7 +2499,7 @@
         if (!clean) return;
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = 'en-US';
-        u.rate = 0.95;
+        u.rate = rate || 0.95;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -2605,18 +2519,12 @@
       function writeStr(offset, str) {
         for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
       }
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + pcmBytes.length, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sr, true);
-      view.setUint32(28, sr * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, 'WAVE'); writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sr, true);
+      view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true); writeStr(36, 'data');
       view.setUint32(40, pcmBytes.length, true);
       new Uint8Array(buffer, 44).set(pcmBytes);
       return buffer;
@@ -2633,19 +2541,20 @@
       return { buffer: bytes.buffer.slice(0), mime: mimeType || 'audio/wav' };
     }
 
-    function speakEnglish(text) {
+    function speakEnglish(text, rateOverride) {
       const clean = String(text || '').replace(/\([^)]*\)/g, '').trim();
       if (!clean) return;
       stopTutorSpeech();
+      if (rateOverride) {
+        speakNativeFallback(clean, rateOverride);
+        return;
+      }
       const seq = ++STATE.tutorSpeechSeq;
 
       google.script.run
         .withSuccessHandler(res => {
           if (seq !== STATE.tutorSpeechSeq) return;
-          if (!res || !res.ok || !res.base64) {
-            speakNativeFallback(clean);
-            return;
-          }
+          if (!res || !res.ok || !res.base64) { speakNativeFallback(clean); return; }
           try {
             const built = buildAudioBufferFromGemini(res.mime, res.base64);
             ensureAudioCtx();
@@ -2662,13 +2571,9 @@
               },
               () => { if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean); }
             );
-          } catch (e) {
-            speakNativeFallback(clean);
-          }
+          } catch (e) { speakNativeFallback(clean); }
         })
-        .withFailureHandler(() => {
-          if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean);
-        })
+        .withFailureHandler(() => { if (seq === STATE.tutorSpeechSeq) speakNativeFallback(clean); })
         .esl_synthesizeEnglishAudio(clean);
     }
 
@@ -2677,18 +2582,12 @@
       const btn = document.getElementById('micBtn');
       const inp = document.getElementById('chatInput');
       STATE.isRec = false;
-      if (btn) {
-        btn.classList.remove('rec', 'busy');
-        btn.textContent = '🎤';
-      }
+      if (btn) { btn.classList.remove('rec', 'busy'); btn.textContent = '🎤'; }
       if (inp) inp.placeholder = 'Toque no 🎤 para falar ou digite em inglês...';
     }
 
     function stopMicRecording(discard) {
-      if (STATE.recognition) {
-        try { STATE.recognition.stop(); } catch (e) {}
-        STATE.recognition = null;
-      }
+      if (STATE.recognition) { try { STATE.recognition.stop(); } catch (e) {} STATE.recognition = null; }
       if (STATE.mediaRecorder) {
         try {
           if (discard) STATE.mediaRecorder.onstop = null;
@@ -2706,10 +2605,7 @@
     function toggleMic() {
       unlockTutorAudioOnGesture();
       stopTutorSpeech();
-      if (STATE.isRec) {
-        stopMicRecording(false);
-        return;
-      }
+      if (STATE.isRec) { stopMicRecording(false); return; }
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
         startMediaRecorderMic();
       } else {
@@ -2728,8 +2624,7 @@
           const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
           for (let i = 0; i < candidates.length; i++) {
             if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])) {
-              mimeType = candidates[i];
-              break;
+              mimeType = candidates[i]; break;
             }
           }
           const rec = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
@@ -2766,17 +2661,10 @@
               google.script.run
                 .withSuccessHandler(res => {
                   resetMicUi();
-                  if (res && res.ok && res.text) {
-                    inp.value = res.text;
-                    sendTutorMsg();
-                  } else {
-                    showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não entendi o áudio.');
-                  }
+                  if (res && res.ok && res.text) { inp.value = res.text; sendTutorMsg(); }
+                  else { showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não entendi o áudio.'); }
                 })
-                .withFailureHandler(err => {
-                  resetMicUi();
-                  showToast('Erro ao transcrever: ' + err.message);
-                })
+                .withFailureHandler(err => { resetMicUi(); showToast('Erro ao transcrever: ' + err.message); })
                 .esl_transcribeEnglishAudio(b64, finalMime);
             };
             reader.readAsDataURL(blob);
@@ -2788,20 +2676,14 @@
 
     function startSpeechRecognitionFallback() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('Microfone não suportado — use o teclado.');
-        return;
-      }
+      if (!SR) { showToast('Microfone não suportado — use o teclado.'); return; }
       const btn = document.getElementById('micBtn');
       const rec = new SR();
       rec.lang = 'en-US';
       rec.interimResults = false;
       rec.onstart = () => { STATE.isRec = true; btn.classList.add('rec'); };
       rec.onend = () => { resetMicUi(); };
-      rec.onresult = e => {
-        document.getElementById('chatInput').value = e.results[0][0].transcript;
-        sendTutorMsg();
-      };
+      rec.onresult = e => { document.getElementById('chatInput').value = e.results[0][0].transcript; sendTutorMsg(); };
       rec.onerror = () => { resetMicUi(); };
       STATE.recognition = rec;
       rec.start();
@@ -2828,40 +2710,63 @@
           document.getElementById('scTip').textContent = 'Erro ao avaliar: ' + err.message;
         })
         .esl_tutorEvaluate({
-          lessonCode: l ? l.code : 'M01',
+          lessonCode: l ? l.code : 'P1',
           history: STATE.tutorHistory
         });
     }
 
     /* ===== TEMA E UTILITÁRIOS ===== */
-    function toggleTheme() {
-      document.body.classList.toggle('light');
-      localStorage.setItem('esl_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    function applyThemeMode(isLight) {
+      document.body.classList.toggle('light', isLight);
+      document.body.classList.toggle('dark', !isLight);
+      localStorage.setItem('esl_theme', isLight ? 'light' : 'dark');
       syncThemeIcons();
+    }
+
+    function toggleTheme() {
+      applyThemeMode(!document.body.classList.contains('light'));
     }
 
     function syncThemeIcons() {
       const isLight = document.body.classList.contains('light');
-      document.getElementById('btnTheme').textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
-      document.getElementById('btnTheme2').textContent = isLight ? '🌙' : '☀️';
+      const b1 = document.getElementById('btnTheme');
+      const b2 = document.getElementById('btnTheme2');
+      if (b1) b1.textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
+      if (b2) b2.textContent = isLight ? '🌙' : '☀️';
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     let toastTimer = null;
     function showToast(msg) {
-      if (String(msg).toLowerCase().indexOf('erro') !== -1) {
-        alert(msg);
-        return;
-      }
+      if (String(msg).toLowerCase().indexOf('erro') !== -1) { alert(msg); return; }
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
     }
+
+    /* ===== PONTE GLOBAL PARA cockpit_modulos.js ===== */
+    window.ESL_APP = {
+      STATE,
+      currentLesson,
+      activePhrases,
+      stopAudio,
+      openTutorView,
+      closeTutorView,
+      openSaveModal,
+      showToast,
+      speakEnglish,
+      stopTutorSpeech,
+      renderAll,
+      loadFromSheet,
+      startSessionRec,
+      unlockTutorAudioOnGesture,
+      isValidPtText,
+      fmtTime
+    };
   </script>
+  <script src="cockpit_modulos.js?v=8.0"></script>
 </body>
 </html>
