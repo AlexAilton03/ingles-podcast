@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inglês Podcast — Cockpit V8.6</title>
+  <title>Inglês Podcast — Cockpit V8.7</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="icon.jpeg" />
   <link rel="apple-touch-icon" href="icon.jpeg" />
@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="cockpit_modulos.css?v=8.6" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=8.7" />
   <style>
     :root {
       --bg: #0b1120;
@@ -195,7 +195,7 @@
       overflow-y: auto;
     }
 
-    /* PLAYER YOUTUBE AMPLIADO (SEM ACHATAR) */
+    /* PLAYER YOUTUBE */
     .yt-shell {
       position: relative;
       width: 100%;
@@ -254,7 +254,7 @@
       color: var(--accent);
     }
 
-    /* GAVETA DE CORTE UNIFICADO V5.7.1 + 3 BOTÕES DISTRIBUÍDOS */
+    /* GAVETA DE CORTE UNIFICADO */
     .cut-drawer {
       display: none;
       background: var(--surface);
@@ -631,7 +631,7 @@
       transform: translateY(-1px);
     }
 
-    /* CAIXA INFERIOR COM MAPA DE FALAS + SCROLL VISÍVEL */
+    /* CAIXA INFERIOR COM MAPA DE FALAS */
     .lower-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -738,172 +738,6 @@
     .dock-mode.hot { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
     .dock-mode.full { border-color: var(--sky); color: var(--sky); background: var(--sky-soft); }
 
-    /* TELA DO TUTOR IA */
-    .tutor-top {
-      height: 48px;
-      padding: 0 10px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .t-back {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .t-clock {
-      padding: 5px 11px;
-      border-radius: 99px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      font-size: 12.5px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .t-clock.warn { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
-
-    .t-eval-btn {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 9px;
-      border: none;
-      background: var(--green);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .target-strip {
-      margin: 8px 10px 0;
-      padding: 8px 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .target-text { min-width: 0; flex: 1; }
-    .target-tag { font-size: 10px; font-weight: 700; color: var(--accent); }
-    .target-en { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
-    .target-btns { display: flex; gap: 5px; flex-shrink: 0; }
-
-    .mini-b {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chat-box {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .bubble {
-      max-width: 86%;
-      padding: 9px 11px;
-      border-radius: 13px;
-      font-size: 13px;
-      line-height: 1.4;
-      position: relative;
-    }
-
-    .bubble.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
-    .bubble.me { align-self: flex-end; background: var(--accent); color: #fff; }
-
-    .speak-btn {
-      margin-top: 5px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 10.5px;
-      cursor: pointer;
-    }
-
-    .chat-dock {
-      padding: 8px 10px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .mic-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .mic-btn.rec { background: var(--red); animation: pulse 1s infinite; }
-    .mic-btn.busy { background: var(--amber); color: #111; }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .chat-input {
-      flex: 1;
-      height: 42px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 0 11px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .send-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      border: none;
-      background: var(--green);
-      color: #fff;
-      font-size: 16px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
     /* MODAIS E TOAST */
     .modal-bg {
       position: fixed;
@@ -920,50 +754,132 @@
 
     .modal {
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 18px;
     }
 
-    .modal h3 { margin: 0 0 8px; font-size: 16px; }
-    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.4; }
-
-    .score-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .score-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .score-card b { display: block; font-size: 22px; color: var(--accent); margin-top: 2px; }
+    .modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
 
     .modal-btns { display: flex; gap: 8px; }
 
     .m-btn {
       flex: 1;
-      height: 38px;
-      border-radius: 10px;
+      height: 40px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 13px;
       cursor: pointer;
     }
 
     .m-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
 
-    /* Botão Descartar no padrão do Alemão */
+    /* MODAL TUTOR IA · CONVERSAÇÃO NATIVA (PADRÃO ALEMÃO/FRANCÊS) */
+    .tutor-copied-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .tutor-ai-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0 10px;
+    }
+
+    .tutor-ai-btn {
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tutor-ai-btn.gemini { background: #4f46e5; }
+    .tutor-ai-btn.claude { background: #c26d08; }
+
+    .tutor-fb-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tutor-fb-textarea {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .tutor-fb-scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tutor-fb-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .tutor-fb-field select,
+    .tutor-fb-field input {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* Botão Descartar */
     .esl-btn-discard {
       display: block;
       width: 100%;
@@ -1084,7 +1000,7 @@
           <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
         </div>
 
-        <!-- GAVETA DE CORTE UNIFICADO V5.7.1 + 3 BOTÕES -->
+        <!-- GAVETA DE CORTE UNIFICADO + 3 BOTÕES -->
         <div id="cutDrawer" class="cut-drawer">
           <div class="esl-trimmer-box" style="margin-top:0;">
             <div class="esl-trimmer-track-wrap" id="trimmerTrackWrap">
@@ -1141,7 +1057,7 @@
               <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
             </div>
             <div class="rewind-wrap">
-              <button class="rewind-btn" id="btnRewind3s" onclick="handleRewind3sClick()" title="Voltar 3s e ativar micro-loop (clique novamente para voltar ao play contínuo)">⏪ -3s</button>
+              <button class="rewind-btn" id="btnRewind3s" onclick="handleRewind3sClick()" title="Voltar 3s e ativar micro-loop">⏪ -3s</button>
               <span id="microLoopCounter" class="micro-counter">⏪ -3s: 1x</span>
             </div>
           </div>
@@ -1161,7 +1077,7 @@
           </div>
         </div>
 
-        <!-- CAIXA INFERIOR (CONTADOR + MAPA DE FALAS COM SCROLL) -->
+        <!-- CAIXA INFERIOR -->
         <div class="lower-box">
           <div id="loopBanner" class="loop-banner">
             <span id="loopCount" class="loop-count">Pronto</span>
@@ -1179,43 +1095,65 @@
       </div>
     </div>
 
-    <!-- ==================== VIEW 2: TUTOR IA ==================== -->
-    <div id="viewTutor" class="view">
-      <div class="tutor-top">
-        <div style="display:flex;gap:5px;">
-          <button class="t-back" onclick="closeTutorView(true)">← Painel</button>
-          <button class="t-back" onclick="closeTutorView(false)">🏠 Saturação</button>
-        </div>
-        <div id="tutorClock" class="t-clock">07:00</div>
-        <div style="display:flex;gap:5px;">
-          <button class="t-eval-btn" onclick="finishTutorSession()">🏁 Avaliar</button>
-          <button class="t-back" id="btnTheme2" onclick="toggleTheme()">☀️</button>
-        </div>
-      </div>
-
-      <div class="target-strip">
-        <div class="target-text">
-          <div id="targetTag" class="target-tag">🎯 Frase-Alvo 1/1</div>
-          <div id="targetEn" class="target-en">—</div>
-        </div>
-        <div class="target-btns">
-          <button class="mini-b" onclick="markTargetAndNext()">✓</button>
-          <button class="mini-b" onclick="stepTarget(1)">▶</button>
-        </div>
-      </div>
-
-      <div id="chatBox" class="chat-box"></div>
-
-      <div class="chat-dock">
-        <button id="micBtn" class="mic-btn" onclick="toggleMic()">🎤</button>
-        <input id="chatInput" class="chat-input" placeholder="Toque no 🎤 para falar ou digite em inglês..." onkeydown="if(event.key==='Enter')sendTutorMsg()" />
-        <button class="send-btn" onclick="sendTutorMsg()">➤</button>
-      </div>
-    </div>
-
     <!-- CONTAINER DO PAINEL DEEP, CINEMA, 14 PÍLULAS, SRS GERAL E BOLETIM -->
     <div id="eslDeepRoot"></div>
     <canvas id="esl-confetti-canvas"></canvas>
+
+    <!-- MODAL TUTOR IA · CONVERSAÇÃO NATIVA (PADRÃO ALEMÃO/FRANCÊS) -->
+    <div id="tutorNativeModal" class="modal-bg">
+      <div class="modal">
+        <div id="tutorStepLaunch">
+          <div class="tutor-copied-pill" id="tutorCopiedBadge">✓ Prompt copiado!</div>
+          <h3>🎙️ Tutor IA • Conversação Nativa</h3>
+          <p id="tutorLaunchDesc">Prompt nativo copiado com bloco <b>[DIARIO]</b>. Escolha sua IA abaixo e, ao terminar, volte e toque em <b>Registrar Feedback</b>.</p>
+          <div class="tutor-ai-row">
+            <button class="tutor-ai-btn gemini" onclick="openExternalAi('gemini')">🚀 Abrir Gemini</button>
+            <button class="tutor-ai-btn claude" onclick="openExternalAi('claude')">✨ Abrir Claude</button>
+          </div>
+          <button class="tutor-fb-btn" onclick="showTutorFeedbackStep()">💾 Registrar Feedback da Conversa</button>
+          <div class="modal-btns">
+            <button class="m-btn" onclick="copyTutorPrompt(true)">📋 Copiar novamente</button>
+            <button class="m-btn" onclick="closeTutorView()">Fechar</button>
+          </div>
+        </div>
+
+        <div id="tutorStepFeedback" style="display:none;">
+          <h3>💾 Registrar Feedback ([DIARIO])</h3>
+          <p>Cole abaixo o bloco <b>[DIARIO]</b> gerado pelo Gemini ou Claude (as notas são preenchidas automaticamente):</p>
+          <textarea id="tutorRawFeedback" class="tutor-fb-textarea" placeholder="Cole aqui o bloco [DIARIO]...&#10;ENGAJAMENTO: 4/5&#10;ASSERTIVIDADE: 4/5&#10;DICA: ..." oninput="parseTutorDiarioBlock()"></textarea>
+          <div class="tutor-fb-scores">
+            <div class="tutor-fb-field">
+              <label>Engajamento (1–5)</label>
+              <select id="fbEngajamento">
+                <option value="5">5 / 5</option>
+                <option value="4" selected>4 / 5</option>
+                <option value="3">3 / 5</option>
+                <option value="2">2 / 5</option>
+                <option value="1">1 / 5</option>
+              </select>
+            </div>
+            <div class="tutor-fb-field">
+              <label>Assertividade (1–5)</label>
+              <select id="fbAssertividade">
+                <option value="5">5 / 5</option>
+                <option value="4" selected>4 / 5</option>
+                <option value="3">3 / 5</option>
+                <option value="2">2 / 5</option>
+                <option value="1">1 / 5</option>
+              </select>
+            </div>
+          </div>
+          <div class="tutor-fb-field" style="margin-bottom:12px;">
+            <label>Dica / Feedback</label>
+            <input id="fbDica" type="text" placeholder="Resumo do feedback da conversa..." />
+          </div>
+          <div class="modal-btns">
+            <button class="m-btn" onclick="backToTutorLaunch()">← Voltar</button>
+            <button id="btnSaveTutorFb" class="m-btn primary" onclick="saveTutorFeedbackToSheet()">💾 Salvar no Diário</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- MODAL GRAVAR EXPOSIÇÃO -->
     <div id="saveModal" class="modal-bg">
@@ -1230,28 +1168,12 @@
       </div>
     </div>
 
-    <!-- MODAL AVALIAÇÃO TUTOR IA -->
-    <div id="evalModal" class="modal-bg">
-      <div class="modal">
-        <h3>🏁 Avaliação da Conversa</h3>
-        <div class="score-grid">
-          <div class="score-card">Engajamento<b id="scEng">-</b></div>
-          <div class="score-card">Assertividade<b id="scAss">-</b></div>
-        </div>
-        <p id="scTip">Analisando sua sessão...</p>
-        <div class="modal-btns">
-          <button class="m-btn" onclick="closeModal('evalModal')">Fechar</button>
-          <button class="m-btn primary" onclick="closeModal('evalModal');openSaveModal();">💾 Gravar Tempo</button>
-        </div>
-      </div>
-    </div>
-
     <div id="toast" class="toast"></div>
   </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.6) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.7) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwNsw1uKEicUeMWYmdfjU74IXBJA7xixRV1VY1DiZJ85l-V1EyjZ39ZdBEDnJD_8Ub/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -1318,7 +1240,7 @@
       lessonIdx: 0,
       phraseIdx: 0,
       srsOnly: false,
-      showPtSub: true, // Tradução simultânea da Coluna E6+ ligada por padrão
+      showPtSub: true,
       ptCache: {},
       doneSet: new Set(),
       playMode: 'phrase',
@@ -1349,28 +1271,18 @@
       ytLoadedVideoId: '',
       clipStartSec: 0,
       clipEndSec: 0,
+      seekStartedAt: 0,
       pauseTimeout: null,
       rafId: null,
       playToken: 0,
 
-      // AudioContext
+      // AudioContext & TTS
       audioCtx: null,
-
-      // Tutor IA
-      tutorRemaining: 420,
-      tutorRunning: false,
-      tutorHistory: [],
-      tutorTargetIdx: 0,
-      tutorLoading: false,
       tutorAudioEl: null,
       tutorAudioUrl: '',
       tutorSourceNode: null,
       tutorSpeechSeq: 0,
-      recognition: null,
-      mediaRecorder: null,
-      mediaStream: null,
-      audioChunks: [],
-      isRec: false
+      lastTutorPrompt: ''
     };
 
     window.onYouTubeIframeAPIReady = function() {
@@ -1401,7 +1313,7 @@
       }
     }
 
-    /* ===== TRIMMER UNIFICADO (V5.7.1) & CORTE CIRÚRGICO IA ===== */
+    /* ===== TRIMMER UNIFICADO & CORTE CIRÚRGICO IA (PRESERVANDO TIMESTAMPS REAIS) ===== */
     function updateTrimmerVisuals() {
       const p = currentPhrase();
       const l = currentLesson();
@@ -1464,48 +1376,54 @@
       if (btn) { btn.disabled = true; btn.textContent = '⏳ Calibrando...'; }
 
       const list = l.phrases;
-      const partStart = Number(l.partStart !== undefined ? l.partStart : list[0].start);
-      const partEnd = Number(l.partEnd !== undefined ? l.partEnd : list[list.length - 1].end);
+      let adjusted = 0;
 
-      function phraseWeight(txt) {
-        const clean = String(txt || '').trim();
-        const words = clean.split(/\s+/).filter(Boolean).length;
-        const pauses = (clean.match(/[,.;:!?]/g) || []).length;
-        return Math.max(2, clean.length * 0.08 + words * 0.35 + pauses * 0.45);
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        if (p.locked) continue;
+
+        const baseStart = (typeof p.origStart === 'number' && !isNaN(p.origStart)) ? p.origStart : Number(p.start) || 0;
+        const baseEnd = (typeof p.origEnd === 'number' && !isNaN(p.origEnd)) ? p.origEnd : Number(p.end) || (baseStart + 3);
+
+        let newStart = Math.max(0, baseStart);
+        if (i > 0) {
+          const prev = list[i - 1];
+          if (prev.locked) {
+            newStart = Math.max(newStart, prev.end);
+          } else if (newStart < prev.start) {
+            newStart = prev.end;
+          }
+        }
+
+        let newEnd = baseEnd;
+        if (i + 1 < list.length) {
+          const next = list[i + 1];
+          const nextAnchor = next.locked
+            ? next.start
+            : ((typeof next.origStart === 'number' && !isNaN(next.origStart)) ? next.origStart : next.start);
+          if (nextAnchor > newStart + 0.45) {
+            newEnd = Number((nextAnchor - 0.05).toFixed(2));
+          }
+        }
+
+        if (!isFinite(newStart) || newStart < 0) newStart = 0;
+        if (!isFinite(newEnd) || newEnd < newStart + 0.40) newEnd = Number((newStart + 0.40).toFixed(2));
+
+        p.start = Number(newStart.toFixed(2));
+        p.end = Number(newEnd.toFixed(2));
+        adjusted++;
       }
 
-      // Alinha blocos entre falas já travadas (🔒), preservando seus ajustes manuais
-      let i = 0;
-      let adjusted = 0;
-      while (i < list.length) {
-        if (list[i].locked) { i++; continue; }
-        const blockStartIdx = i;
-        while (i < list.length && !list[i].locked) i++;
-        const blockEndIdx = i - 1;
-
-        const segStart = blockStartIdx > 0 ? list[blockStartIdx - 1].end : partStart;
-        const segEnd = (blockEndIdx + 1 < list.length) ? list[blockEndIdx + 1].start : partEnd;
-        const totalDur = Math.max(0.6 * (blockEndIdx - blockStartIdx + 1), segEnd - segStart);
-
-        let sumW = 0;
-        for (let k = blockStartIdx; k <= blockEndIdx; k++) sumW += phraseWeight(list[k].en);
-
-        let cursor = segStart;
-        for (let k = blockStartIdx; k <= blockEndIdx; k++) {
-          const share = (phraseWeight(list[k].en) / sumW) * totalDur;
-          const nextCursor = (k === blockEndIdx) ? (segStart + totalDur) : (cursor + share);
-          list[k].start = Number(cursor.toFixed(2));
-          list[k].end = Number(Math.max(cursor + 0.35, nextCursor).toFixed(2));
-          cursor = list[k].end;
-          adjusted++;
-        }
+      if (list.length) {
+        l.partStart = list[0].start;
+        l.partEnd = list[list.length - 1].end;
       }
 
       setTimeout(() => {
         if (btn) { btn.disabled = false; btn.textContent = '✨ Corte Cirúrgico IA'; }
         renderAll();
-        showToast('✨ Corte Cirúrgico IA calibrado em ' + adjusted + ' fala(s)! Use o ajuste fino se quiser refinar.');
-      }, 280);
+        showToast('✨ Corte Cirúrgico alinhado em ' + adjusted + ' fala(s) preservando os timestamps reais do YouTube!');
+      }, 220);
     }
 
     /* ===== TRADUÇÃO SIMULTÂNEA (COLUNA E6+ ABA 5) ===== */
@@ -1595,14 +1513,22 @@
           const fill = document.getElementById('eslLoadFill');
           if (fill) { fill.style.width = '100%'; fill.classList.add('done'); }
 
-          STATE.lessons = (data && data.lessons) || [];
+          STATE.lessons = ((data && data.lessons) || []).map(l => {
+            if (l && Array.isArray(l.phrases)) {
+              l.phrases.forEach(p => {
+                p.origStart = Number(p.start) || 0;
+                p.origEnd = Number(p.end) || (p.origStart + 3);
+              });
+            }
+            return l;
+          });
           STATE.videoTitle = (data && data.videoTitle) || '';
           STATE.srsGeralSummary = (data && data.srsGeralSummary) || { dueToday: 0, weak1to3: 0, total: 0 };
 
           const sel = document.getElementById('lessonSelect');
           sel.innerHTML = '';
           if (!STATE.lessons.length) {
-            document.getElementById('enText').textContent = 'Nenhum vídeo ativo na aba 5. Importe um vlog pelo menu ⏱️ Cockpit ESL na planilha!';
+            document.getElementById('enText').textContent = 'Nenhum vídeo ativo na aba 5. Importe um vlog pela aba 0_Importar_Vlog na planilha!';
             return;
           }
           STATE.lessons.forEach((l, i) => {
@@ -1643,42 +1569,67 @@
       if (!l || !l.youtubeId) return;
       if (!STATE.ytApiReady || typeof YT === 'undefined' || !YT.Player) return;
 
-      const startSec = l.phrases.length ? Math.floor(l.phrases[0].start) : 0;
+      const startSec = l.phrases.length ? Math.max(0, Number(l.phrases[0].start) || 0) : 0;
 
       if (!STATE.ytPlayer) {
         STATE.ytLoadedVideoId = l.youtubeId;
         STATE.ytPlayer = new YT.Player('ytPlayerDiv', {
           videoId: l.youtubeId,
-          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: startSec },
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, start: Math.floor(startSec) },
           events: {
             onReady: () => {
               STATE.ytReady = true;
               applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
+              const currL = currentLesson();
+              if (currL && currL.youtubeId && currL.phrases.length) {
+                const s0 = Math.max(0, Number(currL.phrases[0].start) || 0);
+                if (s0 > 0) {
+                  try { STATE.ytPlayer.cueVideoById({ videoId: currL.youtubeId, startSeconds: s0 }); } catch (e) {}
+                }
+              }
             }
           }
         });
-      } else if (STATE.ytReady && STATE.ytLoadedVideoId !== l.youtubeId) {
-        STATE.ytLoadedVideoId = l.youtubeId;
-        STATE.ytPlayer.cueVideoById({ videoId: l.youtubeId, startSeconds: startSec });
       } else if (STATE.ytReady) {
-        STATE.ytPlayer.seekTo(startSec, true);
-        STATE.ytPlayer.pauseVideo();
+        STATE.ytLoadedVideoId = l.youtubeId;
+        try {
+          STATE.ytPlayer.cueVideoById({ videoId: l.youtubeId, startSeconds: startSec });
+        } catch (e) {
+          try { STATE.ytPlayer.seekTo(startSec, true); STATE.ytPlayer.pauseVideo(); } catch (e2) {}
+        }
+      }
+    }
+
+    function seekAndPlayYoutube(startSec) {
+      const l = currentLesson();
+      const yt = STATE.ytPlayer;
+      if (!l || !yt || !STATE.ytReady) return;
+      const target = Math.max(0, Number(startSec) || 0);
+      STATE.seekStartedAt = Date.now();
+      applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
+      try {
+        const st = yt.getPlayerState ? yt.getPlayerState() : -1;
+        if (st === -1 || st === 5 || STATE.ytLoadedVideoId !== l.youtubeId) {
+          STATE.ytLoadedVideoId = l.youtubeId;
+          yt.loadVideoById({ videoId: l.youtubeId, startSeconds: target });
+        } else {
+          yt.seekTo(target, true);
+          yt.playVideo();
+        }
+      } catch (e) {
+        try { yt.seekTo(target, true); yt.playVideo(); } catch (e2) {}
       }
     }
 
     function selectLesson(idx) {
       stopAudio();
       stopTutorSpeech();
-      stopMicRecording(true);
       STATE.lessonIdx = idx;
       STATE.phraseIdx = 0;
       STATE.fullStartFromZero = true;
       STATE.fullLoopCount = 0;
       STATE.phraseLoopCount = 0;
       STATE.doneSet = new Set();
-      STATE.tutorHistory = [];
-      STATE.tutorRemaining = 420;
-      STATE.tutorTargetIdx = 0;
       renderAll();
       initOrLoadYoutubeForCurrentLesson();
     }
@@ -1998,7 +1949,7 @@
       clearTimeout(STATE.pauseTimeout);
       cancelAnimationFrame(STATE.rafId);
 
-      const curr = yt.getCurrentTime() || p.start;
+      const curr = Math.max(p.start, yt.getCurrentTime() || p.start);
       const startSec = Math.max(0, Number((curr - 3).toFixed(2)));
       const endSec = Math.max(startSec + 3, Number((startSec + 3).toFixed(2)));
 
@@ -2035,8 +1986,7 @@
 
       renderMicroLoopUi();
       renderLoopBanner();
-      applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
-      try { yt.seekTo(STATE.microStartSec, true); if (yt.playVideo) yt.playVideo(); } catch (e) {}
+      seekAndPlayYoutube(STATE.microStartSec);
       monitorPlayback(token);
     }
 
@@ -2090,9 +2040,7 @@
       if (eq) eq.className = 'eq-bars playing';
       if (fill) fill.className = 'audio-prog-fill';
 
-      applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
-      yt.seekTo(start, true);
-      yt.playVideo();
+      seekAndPlayYoutube(start);
       renderLoopBanner();
       monitorPlayback(token);
     }
@@ -2118,9 +2066,7 @@
       if (eq) eq.className = 'eq-bars playing';
       if (fill) fill.className = 'audio-prog-fill';
 
-      applyYoutubeSpeed(STATE.speeds[STATE.speedIdx]);
-      yt.seekTo(start, true);
-      yt.playVideo();
+      seekAndPlayYoutube(start);
       monitorPlayback(token);
     }
 
@@ -2130,6 +2076,14 @@
       if (!yt || !yt.getCurrentTime) return;
 
       const curr = yt.getCurrentTime() || 0;
+      const ytState = yt.getPlayerState ? yt.getPlayerState() : 1;
+      const inSeekGrace = (Date.now() - STATE.seekStartedAt) < 550;
+
+      // Garante que o vídeo não escape para antes do início da parte/fala após o seek
+      if (!inSeekGrace && ytState === 1 && curr < STATE.clipStartSec - 1.2) {
+        try { yt.seekTo(STATE.clipStartSec, true); STATE.seekStartedAt = Date.now(); } catch (e) {}
+      }
+
       const span = Math.max(0.1, STATE.clipEndSec - STATE.clipStartSec);
       const fill = document.getElementById('audioProgFill');
       if (fill) {
@@ -2137,7 +2091,7 @@
         fill.style.width = pct + '%';
       }
 
-      if (!STATE.microLoopActive && STATE.fullPlaying) {
+      if (!STATE.microLoopActive && STATE.fullPlaying && !inSeekGrace) {
         const l = currentLesson();
         if (l && l.phrases.length) {
           let foundIdx = 0;
@@ -2153,9 +2107,9 @@
         }
       }
 
-      const ytState = yt.getPlayerState ? yt.getPlayerState() : 1;
       const endThreshold = STATE.microLoopActive ? 0.12 : 0.05;
-      if (curr >= STATE.clipEndSec - endThreshold || ytState === 0) {
+      const reachedEnd = !inSeekGrace && ((ytState === 1 && curr >= STATE.clipEndSec - endThreshold) || ytState === 0);
+      if (reachedEnd) {
         try { if (yt.pauseVideo) yt.pauseVideo(); } catch (e) {}
         cancelAnimationFrame(STATE.rafId);
         if (!STATE.isPlaying || token !== STATE.playToken) return;
@@ -2384,16 +2338,6 @@
         STATE.totalSeconds++;
         document.getElementById('timerText').textContent = fmtTime(STATE.totalSeconds);
       }
-      if (STATE.tutorRunning && STATE.tutorRemaining > 0) {
-        STATE.tutorRemaining--;
-        const el = document.getElementById('tutorClock');
-        el.textContent = fmtTime(STATE.tutorRemaining);
-        el.classList.toggle('warn', STATE.tutorRemaining <= 60);
-        if (STATE.tutorRemaining === 0) {
-          STATE.tutorRunning = false;
-          finishTutorSession();
-        }
-      }
     }
 
     function fmtTime(sec) {
@@ -2406,8 +2350,6 @@
       stopAudio();
       clearMicroLoopState(false);
       stopTutorSpeech();
-      stopMicRecording(true);
-      STATE.tutorRunning = false;
       STATE.timerActive = false;
       const mins = (STATE.totalSeconds / 60).toFixed(2).replace('.', ',');
       const l = currentLesson();
@@ -2462,7 +2404,150 @@
         .esl_logExposureTime(l ? l.code : 'P1', Math.max(15, STATE.totalSeconds), startTime);
     }
 
-    /* ===== TUTOR IA EM INGLÊS ===== */
+    /* ===== TUTOR IA · CONVERSAÇÃO NATIVA (GEMINI / CLAUDE + FEEDBACK DIÁRIO) ===== */
+    function buildNativeTutorPrompt() {
+      const l = currentLesson();
+      if (!l) return '';
+      const frases = l.phrases.map((p, i) => (i + 1) + '. ' + p.en).join('\n');
+      const prio = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3).map(p => '- ' + p.en).join('\n');
+
+      return (
+        'Act as a warm, natural American English conversation partner (native speaker, B1/B2 coaching level) for a Brazilian student.\n' +
+        'We are practicing the expressions and vocabulary from vlog segment ' + l.code + ' (' + (STATE.videoTitle || l.title) + ').\n\n' +
+        'SEGMENT SENTENCES:\n' + frases + '\n\n' +
+        (prio ? ('PRIORITY EXPRESSIONS TO WEAVE NATURALLY (SRS 1–3):\n' + prio + '\n\n') : '') +
+        'CONVERSATION RULES:\n' +
+        '1. Speak ONLY in natural American English (1 to 3 short sentences per turn) and keep the conversation flowing.\n' +
+        '2. Gently recast or model more natural phrasing when helpful, without lecturing.\n' +
+        '3. Encourage me to reuse words and chunks from the segment above.\n' +
+        '4. When I say "finish", "encerrar", or ask for feedback, reply in Portuguese with a short evaluation AND end with this exact block so I can paste it into my study diary:\n\n' +
+        '[DIARIO]\n' +
+        'ENGAJAMENTO: X/5\n' +
+        'ASSERTIVIDADE: Y/5\n' +
+        'DICA: Uma dica prática e curta em português sobre o que melhorar.\n' +
+        '[/DIARIO]\n\n' +
+        'Start now with a friendly greeting and one short, engaging question using an expression from this segment.'
+      );
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      }
+      fallbackCopyText(text);
+      return Promise.resolve();
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyTutorPrompt(notify) {
+      const prompt = STATE.lastTutorPrompt || buildNativeTutorPrompt();
+      if (!prompt) return;
+      STATE.lastTutorPrompt = prompt;
+      copyTextToClipboard(prompt);
+      const badge = document.getElementById('tutorCopiedBadge');
+      if (badge) badge.textContent = '✓ Prompt copiado!';
+      if (notify) showToast('📋 Prompt nativo copiado novamente!');
+    }
+
+    function openTutorView() {
+      stopAudio();
+      clearMicroLoopState(false);
+      startSessionRec(false);
+      const l = currentLesson();
+      if (!l) { showToast('Carregue uma parte primeiro.'); return; }
+
+      STATE.lastTutorPrompt = buildNativeTutorPrompt();
+      copyTutorPrompt(false);
+
+      document.getElementById('tutorLaunchDesc').innerHTML =
+        'Prompt nativo da <b>' + l.code + '</b> (' + l.phrases.length + ' frases) copiado com bloco <b>[DIARIO]</b>. ' +
+        'Escolha sua IA abaixo e, ao terminar, volte e toque em <b>Registrar Feedback</b>.';
+
+      document.getElementById('tutorStepLaunch').style.display = 'block';
+      document.getElementById('tutorStepFeedback').style.display = 'none';
+      document.getElementById('tutorNativeModal').classList.add('open');
+    }
+
+    function closeTutorView() {
+      closeModal('tutorNativeModal');
+    }
+
+    function openExternalAi(which) {
+      copyTutorPrompt(false);
+      const url = which === 'claude' ? 'https://claude.ai/new' : 'https://gemini.google.com/app';
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function showTutorFeedbackStep() {
+      document.getElementById('tutorStepLaunch').style.display = 'none';
+      document.getElementById('tutorStepFeedback').style.display = 'block';
+      document.getElementById('tutorRawFeedback').value = '';
+      document.getElementById('fbEngajamento').value = '4';
+      document.getElementById('fbAssertividade').value = '4';
+      document.getElementById('fbDica').value = '';
+      setTimeout(() => document.getElementById('tutorRawFeedback').focus(), 80);
+    }
+
+    function backToTutorLaunch() {
+      document.getElementById('tutorStepFeedback').style.display = 'none';
+      document.getElementById('tutorStepLaunch').style.display = 'block';
+    }
+
+    function parseTutorDiarioBlock() {
+      const txt = document.getElementById('tutorRawFeedback').value || '';
+      const mEng = txt.match(/engajamento\s*[:=-]\s*([1-5])/i);
+      const mAss = txt.match(/assertividade\s*[:=-]\s*([1-5])/i);
+      const mDica = txt.match(/dica\s*[:=-]\s*([\s\S]*?)(?:\[\/diario\]|$)/i);
+
+      if (mEng) document.getElementById('fbEngajamento').value = mEng[1];
+      if (mAss) document.getElementById('fbAssertividade').value = mAss[1];
+      if (mDica && mDica[1].trim()) {
+        document.getElementById('fbDica').value = mDica[1].replace(/\s+/g, ' ').trim();
+      }
+    }
+
+    function saveTutorFeedbackToSheet() {
+      const l = currentLesson();
+      const eng = Number(document.getElementById('fbEngajamento').value) || 4;
+      const ass = Number(document.getElementById('fbAssertividade').value) || 4;
+      const dica = (document.getElementById('fbDica').value || document.getElementById('tutorRawFeedback').value || '').trim();
+      const btn = document.getElementById('btnSaveTutorFb');
+      btn.disabled = true;
+      btn.textContent = '⏳ Salvando...';
+
+      google.script.run
+        .withSuccessHandler(() => {
+          btn.disabled = false;
+          btn.textContent = '💾 Salvar no Diário';
+          closeTutorView();
+          showToast('✅ Feedback gravado em 8_Diario_Conversacao (' + (eng + ass) + '/10)!');
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = '💾 Salvar no Diário';
+          showToast('Erro ao salvar feedback: ' + err.message);
+        })
+        .esl_saveDiarioConversacao({
+          parte: l ? l.code : 'P1',
+          tema: STATE.videoTitle || (l ? l.title : 'Vlog Atual'),
+          engajamento: eng,
+          assertividade: ass,
+          dica: dica || 'Conversa prática concluída.'
+        });
+    }
+
+    /* ===== TTS EM INGLÊS (USADO PELO SRS GERAL E PÍLULAS) ===== */
     function unlockTutorAudioOnGesture() {
       try {
         ensureAudioCtx();
@@ -2477,106 +2562,6 @@
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
       } catch (e) {}
-    }
-
-    function openTutorView() {
-      unlockTutorAudioOnGesture();
-      stopAudio();
-      clearMicroLoopState(false);
-      startSessionRec(false);
-      if (window.ESL_DEEP && typeof window.ESL_DEEP.closeAll === 'function') window.ESL_DEEP.closeAll();
-      document.getElementById('viewSat').classList.remove('active');
-      document.getElementById('viewTutor').classList.add('active');
-      STATE.tutorRunning = true;
-      renderTargetStrip();
-      if (!STATE.tutorHistory.length) callTutorBackend('');
-    }
-
-    function closeTutorView(backToDeep) {
-      stopTutorSpeech();
-      stopMicRecording(true);
-      STATE.tutorRunning = false;
-      document.getElementById('viewTutor').classList.remove('active');
-      document.getElementById('viewSat').classList.add('active');
-      syncRecButton();
-      renderAll();
-      if (backToDeep && window.ESL_DEEP && typeof window.ESL_DEEP.openPanel === 'function') {
-        window.ESL_DEEP.openPanel();
-      }
-    }
-
-    function renderTargetStrip() {
-      const l = currentLesson();
-      if (!l || !l.phrases.length) return;
-      const p = l.phrases[STATE.tutorTargetIdx % l.phrases.length];
-      document.getElementById('targetTag').textContent =
-        '🎯 Frase-Alvo ' + ((STATE.tutorTargetIdx % l.phrases.length) + 1) + '/' + l.phrases.length +
-        ((p.srs === 1 || p.srs === 2 || p.srs === 3) ? ' 🔥' : '');
-      document.getElementById('targetEn').textContent = p.en;
-    }
-
-    function stepTarget(d) {
-      const l = currentLesson();
-      if (!l) return;
-      STATE.tutorTargetIdx = (STATE.tutorTargetIdx + d + l.phrases.length) % l.phrases.length;
-      renderTargetStrip();
-    }
-
-    function markTargetAndNext() { stepTarget(1); showToast('Frase-alvo avançada!'); }
-
-    function sendTutorMsg() {
-      const inp = document.getElementById('chatInput');
-      const txt = inp.value.trim();
-      if (!txt || STATE.tutorLoading) return;
-      unlockTutorAudioOnGesture();
-      inp.value = '';
-      appendBubble('me', txt);
-      STATE.tutorHistory.push({ role: 'user', text: txt });
-      callTutorBackend(txt);
-    }
-
-    function callTutorBackend(userMsg) {
-      const l = currentLesson();
-      if (!l) return;
-      STATE.tutorLoading = true;
-      const prio = l.phrases.filter(p => p.srs === 1 || p.srs === 2 || p.srs === 3);
-      google.script.run
-        .withSuccessHandler(res => {
-          STATE.tutorLoading = false;
-          const reply = res.reply || 'Hey! How is it going today?';
-          STATE.tutorHistory.push({ role: 'ai', text: reply });
-          appendBubble('ai', reply);
-          speakEnglish(reply);
-        })
-        .withFailureHandler(err => {
-          STATE.tutorLoading = false;
-          appendBubble('ai', '⚠️ ' + err.message);
-        })
-        .esl_tutorChat({
-          lessonCode: l.code,
-          phrases: l.phrases.slice(0, 40).map(p => ({ en: p.en, pt: isValidPtText(p.pt) ? p.pt : '' })),
-          priorityPhrases: prio.slice(0, 15).map(p => ({ en: p.en })),
-          history: STATE.tutorHistory,
-          userMessage: userMsg,
-          remainingSec: STATE.tutorRemaining
-        });
-    }
-
-    function appendBubble(who, text) {
-      const box = document.getElementById('chatBox');
-      const div = document.createElement('div');
-      div.className = 'bubble ' + who;
-      div.textContent = text;
-      if (who === 'ai') {
-        const b = document.createElement('button');
-        b.className = 'speak-btn';
-        b.textContent = '🔊 Ouvir';
-        b.onclick = () => { unlockTutorAudioOnGesture(); speakEnglish(text); };
-        div.appendChild(document.createElement('br'));
-        div.appendChild(b);
-      }
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
     }
 
     function stopTutorSpeech() {
@@ -2685,144 +2670,6 @@
         .esl_synthesizeEnglishAudio(clean);
     }
 
-    /* ===== MICROFONE HÍBRIDO ===== */
-    function resetMicUi() {
-      const btn = document.getElementById('micBtn');
-      const inp = document.getElementById('chatInput');
-      STATE.isRec = false;
-      if (btn) { btn.classList.remove('rec', 'busy'); btn.textContent = '🎤'; }
-      if (inp) inp.placeholder = 'Toque no 🎤 para falar ou digite em inglês...';
-    }
-
-    function stopMicRecording(discard) {
-      if (STATE.recognition) { try { STATE.recognition.stop(); } catch (e) {} STATE.recognition = null; }
-      if (STATE.mediaRecorder) {
-        try {
-          if (discard) STATE.mediaRecorder.onstop = null;
-          if (STATE.mediaRecorder.state !== 'inactive') STATE.mediaRecorder.stop();
-        } catch (e) {}
-        STATE.mediaRecorder = null;
-      }
-      if (STATE.mediaStream) {
-        try { STATE.mediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-        STATE.mediaStream = null;
-      }
-      if (discard) resetMicUi();
-    }
-
-    function toggleMic() {
-      unlockTutorAudioOnGesture();
-      stopTutorSpeech();
-      if (STATE.isRec) { stopMicRecording(false); return; }
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
-        startMediaRecorderMic();
-      } else {
-        startSpeechRecognitionFallback();
-      }
-    }
-
-    function startMediaRecorderMic() {
-      const btn = document.getElementById('micBtn');
-      const inp = document.getElementById('chatInput');
-      navigator.mediaDevices.getUserMedia({ audio: true })
-        .then(stream => {
-          STATE.mediaStream = stream;
-          STATE.audioChunks = [];
-          let mimeType = '';
-          const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
-          for (let i = 0; i < candidates.length; i++) {
-            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])) {
-              mimeType = candidates[i]; break;
-            }
-          }
-          const rec = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
-          STATE.mediaRecorder = rec;
-          rec.ondataavailable = e => { if (e.data && e.data.size > 0) STATE.audioChunks.push(e.data); };
-          rec.onstart = () => {
-            STATE.isRec = true;
-            btn.classList.add('rec');
-            btn.textContent = '⏹️';
-            inp.placeholder = 'Ouvindo em inglês... toque em ⏹️ para enviar';
-          };
-          rec.onstop = () => {
-            const finalMime = rec.mimeType || mimeType || 'audio/webm';
-            const blob = new Blob(STATE.audioChunks, { type: finalMime });
-            STATE.audioChunks = [];
-            if (STATE.mediaStream) {
-              try { STATE.mediaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-              STATE.mediaStream = null;
-            }
-            STATE.mediaRecorder = null;
-            STATE.isRec = false;
-            if (!blob.size || blob.size < 400) {
-              resetMicUi();
-              showToast('Áudio muito curto. Toque no 🎤, fale e toque em ⏹️.');
-              return;
-            }
-            btn.classList.remove('rec');
-            btn.classList.add('busy');
-            btn.textContent = '⏳';
-            inp.placeholder = 'Transcrevendo sua fala...';
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              const b64 = String(reader.result || '').split(',')[1] || '';
-              google.script.run
-                .withSuccessHandler(res => {
-                  resetMicUi();
-                  if (res && res.ok && res.text) { inp.value = res.text; sendTutorMsg(); }
-                  else { showToast((res && res.error) ? ('Microfone: ' + res.error) : 'Não entendi o áudio.'); }
-                })
-                .withFailureHandler(err => { resetMicUi(); showToast('Erro ao transcrever: ' + err.message); })
-                .esl_transcribeEnglishAudio(b64, finalMime);
-            };
-            reader.readAsDataURL(blob);
-          };
-          rec.start();
-        })
-        .catch(() => startSpeechRecognitionFallback());
-    }
-
-    function startSpeechRecognitionFallback() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { showToast('Microfone não suportado — use o teclado.'); return; }
-      const btn = document.getElementById('micBtn');
-      const rec = new SR();
-      rec.lang = 'en-US';
-      rec.interimResults = false;
-      rec.onstart = () => { STATE.isRec = true; btn.classList.add('rec'); };
-      rec.onend = () => { resetMicUi(); };
-      rec.onresult = e => { document.getElementById('chatInput').value = e.results[0][0].transcript; sendTutorMsg(); };
-      rec.onerror = () => { resetMicUi(); };
-      STATE.recognition = rec;
-      rec.start();
-    }
-
-    function finishTutorSession() {
-      stopTutorSpeech();
-      stopMicRecording(true);
-      STATE.tutorRunning = false;
-      document.getElementById('scEng').textContent = '⏳';
-      document.getElementById('scAss').textContent = '⏳';
-      document.getElementById('scTip').textContent = 'Calculando sua avaliação (1 a 5)...';
-      document.getElementById('evalModal').classList.add('open');
-      const l = currentLesson();
-      google.script.run
-        .withSuccessHandler(res => {
-          document.getElementById('scEng').textContent = res.engajamento + '/5';
-          document.getElementById('scAss').textContent = res.assertividade + '/5';
-          document.getElementById('scTip').textContent = res.dica;
-        })
-        .withFailureHandler(err => {
-          document.getElementById('scEng').textContent = '—';
-          document.getElementById('scAss').textContent = '—';
-          document.getElementById('scTip').textContent = 'Erro ao avaliar: ' + err.message;
-        })
-        .esl_tutorEvaluate({
-          lessonCode: l ? l.code : 'P1',
-          history: STATE.tutorHistory
-        });
-    }
-
     /* ===== TEMA E UTILITÁRIOS ===== */
     function applyThemeMode(isLight) {
       document.body.classList.toggle('light', isLight);
@@ -2838,9 +2685,7 @@
     function syncThemeIcons() {
       const isLight = document.body.classList.contains('light');
       const b1 = document.getElementById('btnTheme');
-      const b2 = document.getElementById('btnTheme2');
       if (b1) b1.textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
-      if (b2) b2.textContent = isLight ? '🌙' : '☀️';
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -2875,6 +2720,7 @@
       fmtTime
     };
   </script>
-  <script src="cockpit_modulos.js?v=8.6"></script>
+  <script src="cockpit_modulos.js?v=8.7"></script>
 </body>
 </html>
+<!-- === FIM DO INDEX.HTML V8.7 === -->
