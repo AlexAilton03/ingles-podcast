@@ -1013,12 +1013,12 @@
             <div class="esl-trimmer-controls">
               <div class="esl-trimmer-group">
                 <button class="esl-trimmer-step" onclick="nudgeCut('start', -0.10)">−</button>
-                <span>Início: <b id="cutStartVal">0.00</b>s</span>
+                <span>Início: <b id="cutStartVal" onclick="promptCutTime('start')" title="Toque para digitar MM:SS" style="cursor:pointer;text-decoration:underline dotted;">00:00.0</b></span>
                 <button class="esl-trimmer-step" onclick="nudgeCut('start', 0.10)">+</button>
               </div>
               <div class="esl-trimmer-group">
                 <button class="esl-trimmer-step" onclick="nudgeCut('end', -0.10)">−</button>
-                <span>Fim: <b id="cutEndVal">0.00</b>s</span>
+                <span>Fim: <b id="cutEndVal" onclick="promptCutTime('end')" title="Toque para digitar MM:SS" style="cursor:pointer;text-decoration:underline dotted;">00:00.0</b></span>
                 <button class="esl-trimmer-step" onclick="nudgeCut('end', 0.10)">+</button>
               </div>
             </div>
@@ -1036,7 +1036,7 @@
           <div class="card-meta">
             <div class="meta-left">
               <span id="counterChip" class="chip">01/01</span>
-              <span id="timeChip">0.0–0.0s</span>
+              <span id="timeChip">00:00.0–00:00.0</span>
             </div>
             <div class="meta-right">
               <button id="btnTogglePt" class="pt-toggle-btn active-pt" onclick="togglePtMode()">👁️ PT ON</button>
@@ -1313,7 +1313,55 @@
       }
     }
 
-    /* ===== TRIMMER UNIFICADO & CORTE CIRÚRGICO IA (PRESERVANDO TIMESTAMPS REAIS) ===== */
+    /* ===== FORMATAÇÃO MM:SS.d E DIGITAÇÃO DIRETA DO TEMPO ===== */
+    function fmtMMSSDec(sec) {
+      const val = Math.max(0, Number(sec) || 0);
+      const totalTenths = Math.round(val * 10);
+      const tenths = totalTenths % 10;
+      const totalSec = Math.floor(totalTenths / 10);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + tenths;
+    }
+
+    function parseMMSSInput(str) {
+      const clean = String(str || '').trim().replace(',', '.');
+      if (!clean) return null;
+      if (/^\d+(\.\d+)?$/.test(clean)) return Number(parseFloat(clean).toFixed(2));
+      const parts = clean.split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+      if (parts.length === 3) return Number((parts[0] * 3600 + parts[1] * 60 + parts[2]).toFixed(2));
+      if (parts.length === 2) return Number((parts[0] * 60 + parts[1]).toFixed(2));
+      return null;
+    }
+
+    function promptCutTime(which) {
+      const p = currentPhrase();
+      const l = currentLesson();
+      if (!p || !l) return;
+      const label = which === 'start' ? 'Início' : 'Fim';
+      const atual = fmtMMSSDec(which === 'start' ? p.start : p.end);
+      const raw = prompt('Digite o tempo de ' + label + ' (ex: 05:32 ou 05:32.5):', atual);
+      if (raw === null) return;
+      const sec = parseMMSSInput(raw);
+      if (sec === null || sec < 0) {
+        showToast('⚠️ Formato inválido. Use MM:SS ou MM:SS.d (ex: 05:32).');
+        return;
+      }
+      if (which === 'start') {
+        p.start = sec;
+        if (p.end <= p.start + 0.20) p.end = Number((p.start + 3.0).toFixed(2));
+      } else {
+        p.end = sec;
+        if (p.end <= p.start + 0.20) p.start = Math.max(0, Number((p.end - 3.0).toFixed(2)));
+        if (p.end <= p.start + 0.20) p.end = Number((p.start + 0.40).toFixed(2));
+      }
+      l.partStart = Math.min.apply(null, l.phrases.map(x => x.start));
+      l.partEnd = Math.max.apply(null, l.phrases.map(x => x.end));
+      renderAll();
+    }
+
+    /* ===== TRIMMER UNIFICADO & CORTE CIRÚRGICO ENCADEADO ===== */
     function updateTrimmerVisuals() {
       const p = currentPhrase();
       const l = currentLesson();
@@ -1349,9 +1397,9 @@
         const sec = Number((winStart + ratio * (winEnd - winStart)).toFixed(2));
         if (dragging === 'start') p.start = Math.min(sec, Number((p.end - 0.25).toFixed(2)));
         else p.end = Math.max(sec, Number((p.start + 0.25).toFixed(2)));
-        document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
-        document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
-        document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
+        document.getElementById('cutStartVal').textContent = fmtMMSSDec(p.start);
+        document.getElementById('cutEndVal').textContent = fmtMMSSDec(p.end);
+        document.getElementById('timeChip').textContent = fmtMMSSDec(p.start) + '–' + fmtMMSSDec(p.end) + (p.locked ? ' 🔒' : '');
         updateTrimmerVisuals();
       }
 
@@ -1368,62 +1416,67 @@
       });
     }
 
+    function estimateSpeechWeight(txt) {
+      const clean = String(txt || '').trim();
+      const words = clean.split(/\s+/).filter(Boolean).length;
+      const syllables = (clean.toLowerCase().match(/[aeiouy]+/g) || []).length;
+      const pauses = (clean.match(/[,.;:!?—]/g) || []).length;
+      return Math.max(1.5, syllables * 0.45 + words * 0.35 + pauses * 0.65);
+    }
+
     function runAiSurgicalCut() {
       const l = currentLesson();
       if (!l || !l.phrases || !l.phrases.length) return;
 
       const btn = document.getElementById('btnAiCut');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Calibrando...'; }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Recalibrando...'; }
 
       const list = l.phrases;
+      const anchorStart = Number(
+        list[0].locked ? list[0].start : (typeof list[0].origStart === 'number' && !isNaN(list[0].origStart) ? list[0].origStart : list[0].start)
+      ) || 0;
+      const lastP = list[list.length - 1];
+      const fallbackEnd = anchorStart + Math.max(3, list.length * 4);
+      const anchorEndRaw = Number(
+        lastP.locked ? lastP.end : (typeof lastP.origEnd === 'number' && !isNaN(lastP.origEnd) ? lastP.origEnd : lastP.end)
+      );
+      const anchorEnd = (isFinite(anchorEndRaw) && anchorEndRaw > anchorStart + 1) ? anchorEndRaw : fallbackEnd;
+
+      let i = 0;
       let adjusted = 0;
+      while (i < list.length) {
+        if (list[i].locked) { i++; continue; }
+        const blockStart = i;
+        while (i < list.length && !list[i].locked) i++;
+        const blockEnd = i - 1;
+        const count = blockEnd - blockStart + 1;
 
-      for (let i = 0; i < list.length; i++) {
-        const p = list[i];
-        if (p.locked) continue;
+        const segStart = blockStart > 0 ? list[blockStart - 1].end : anchorStart;
+        const segEnd = (blockEnd + 1 < list.length) ? list[blockEnd + 1].start : anchorEnd;
+        const totalDur = Math.max(count * 0.6, segEnd - segStart);
 
-        const baseStart = (typeof p.origStart === 'number' && !isNaN(p.origStart)) ? p.origStart : Number(p.start) || 0;
-        const baseEnd = (typeof p.origEnd === 'number' && !isNaN(p.origEnd)) ? p.origEnd : Number(p.end) || (baseStart + 3);
+        let sumW = 0;
+        for (let k = blockStart; k <= blockEnd; k++) sumW += estimateSpeechWeight(list[k].en);
 
-        let newStart = Math.max(0, baseStart);
-        if (i > 0) {
-          const prev = list[i - 1];
-          if (prev.locked) {
-            newStart = Math.max(newStart, prev.end);
-          } else if (newStart < prev.start) {
-            newStart = prev.end;
-          }
+        let cursor = segStart;
+        for (let k = blockStart; k <= blockEnd; k++) {
+          const share = (estimateSpeechWeight(list[k].en) / sumW) * totalDur;
+          const nextCursor = (k === blockEnd) ? (segStart + totalDur) : (cursor + share);
+          list[k].start = Number(cursor.toFixed(2));
+          list[k].end = Number(Math.max(cursor + 0.40, nextCursor).toFixed(2));
+          cursor = list[k].end;
+          adjusted++;
         }
-
-        let newEnd = baseEnd;
-        if (i + 1 < list.length) {
-          const next = list[i + 1];
-          const nextAnchor = next.locked
-            ? next.start
-            : ((typeof next.origStart === 'number' && !isNaN(next.origStart)) ? next.origStart : next.start);
-          if (nextAnchor > newStart + 0.45) {
-            newEnd = Number((nextAnchor - 0.05).toFixed(2));
-          }
-        }
-
-        if (!isFinite(newStart) || newStart < 0) newStart = 0;
-        if (!isFinite(newEnd) || newEnd < newStart + 0.40) newEnd = Number((newStart + 0.40).toFixed(2));
-
-        p.start = Number(newStart.toFixed(2));
-        p.end = Number(newEnd.toFixed(2));
-        adjusted++;
       }
 
-      if (list.length) {
-        l.partStart = list[0].start;
-        l.partEnd = list[list.length - 1].end;
-      }
+      l.partStart = Math.min.apply(null, list.map(x => x.start));
+      l.partEnd = Math.max.apply(null, list.map(x => x.end));
 
       setTimeout(() => {
         if (btn) { btn.disabled = false; btn.textContent = '✨ Corte Cirúrgico IA'; }
         renderAll();
-        showToast('✨ Corte Cirúrgico alinhado em ' + adjusted + ' fala(s) preservando os timestamps reais do YouTube!');
-      }, 220);
+        showToast('✨ ' + adjusted + ' fala(s) encadeadas em ' + fmtMMSSDec(l.partStart) + '–' + fmtMMSSDec(l.partEnd) + '. Confira e trave (🔒) os ajustes finos!');
+      }, 200);
     }
 
     /* ===== TRADUÇÃO SIMULTÂNEA (COLUNA E6+ ABA 5) ===== */
@@ -1832,7 +1885,7 @@
       }).join('');
 
       document.getElementById('counterChip').textContent = String(STATE.phraseIdx + 1).padStart(2, '0') + '/' + String(list.length).padStart(2, '0');
-      document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
+      document.getElementById('timeChip').textContent = fmtMMSSDec(p.start) + '–' + fmtMMSSDec(p.end) + (p.locked ? ' 🔒' : '');
 
       const srsChip = document.getElementById('srsChip');
       srsChip.textContent = STATE.doneSet.has(p.row) ? '✅ Riscada' : (SRS_LABELS[p.srs] || 'Novo');
@@ -1876,8 +1929,8 @@
         if (btn) btn.classList.toggle('selected', p.srs === g);
       });
 
-      document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
-      document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
+      document.getElementById('cutStartVal').textContent = fmtMMSSDec(p.start);
+      document.getElementById('cutEndVal').textContent = fmtMMSSDec(p.end);
       updateTrimmerVisuals();
       renderLoopBanner();
 
@@ -1899,7 +1952,7 @@
 
       updateDisplayedPhraseText();
       document.getElementById('counterChip').textContent = String(STATE.phraseIdx + 1).padStart(2, '0') + '/' + String(list.length).padStart(2, '0');
-      document.getElementById('timeChip').textContent = p.start.toFixed(1) + '–' + p.end.toFixed(1) + 's' + (p.locked ? ' 🔒' : '');
+      document.getElementById('timeChip').textContent = fmtMMSSDec(p.start) + '–' + fmtMMSSDec(p.end) + (p.locked ? ' 🔒' : '');
 
       const srsChip = document.getElementById('srsChip');
       srsChip.textContent = STATE.doneSet.has(p.row) ? '✅ Riscada' : (SRS_LABELS[p.srs] || 'Novo');
@@ -1920,8 +1973,8 @@
         el.innerHTML = (done && !curr ? '✓' : String(i + 1).padStart(2, '0')) + getMapDotHtml(list[i].srs);
       });
 
-      document.getElementById('cutStartVal').textContent = p.start.toFixed(2);
-      document.getElementById('cutEndVal').textContent = p.end.toFixed(2);
+      document.getElementById('cutStartVal').textContent = fmtMMSSDec(p.start);
+      document.getElementById('cutEndVal').textContent = fmtMMSSDec(p.end);
       updateTrimmerVisuals();
 
       SRS_GRADES.forEach(g => {
@@ -2304,9 +2357,14 @@
 
     function nudgeCut(which, delta) {
       const p = currentPhrase();
+      const l = currentLesson();
       if (!p) return;
-      if (which === 'start') p.start = Math.max(0, Number((p.start + delta).toFixed(2)));
+      if (which === 'start') p.start = Math.max(0, Math.min(Number((p.end - 0.20).toFixed(2)), Number((p.start + delta).toFixed(2))));
       else p.end = Math.max(p.start + 0.20, Number((p.end + delta).toFixed(2)));
+      if (l && l.phrases && l.phrases.length) {
+        l.partStart = Math.min.apply(null, l.phrases.map(x => x.start));
+        l.partEnd = Math.max.apply(null, l.phrases.map(x => x.end));
+      }
       renderAll();
     }
 
@@ -2322,7 +2380,7 @@
           btn.textContent = '💾 Travar Corte';
           p.locked = true;
           renderAll();
-          showToast('Corte travado 🔒!');
+          showToast('Corte travado 🔒 (' + fmtMMSSDec(p.start) + '–' + fmtMMSSDec(p.end) + ')!');
         })
         .withFailureHandler(err => {
           btn.disabled = false;
