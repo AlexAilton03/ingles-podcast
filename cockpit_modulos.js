@@ -1,8 +1,8 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V8.5 ROTATIVO (cockpit_modulos.js)
- * Painel Deep 2x3 + Cinema Travado (Highlights Azuis) + 14 Pílulas (10q, ≥85%)
- * + Ditado + SRS Geral + Boletim Padrão Alemão (B1 → C1)
+ * COCKPIT DE INGLÊS (ESL) — V8.6 ROTATIVO (cockpit_modulos.js)
+ * Painel Deep 2x3 + Cinema Travado (Highlights Azuis + Sync Fina)
+ * + 14 Pílulas (10q, ≥85%) + Ditado + SRS Geral + Boletim Padrão Alemão (B1 → C1)
  * ==============================================================================
  */
 
@@ -21,6 +21,7 @@
     cinemaSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
     cinemaSpeedIdx: 0,
     cinemaActiveIdx: 0,
+    cinemaSyncOffset: 0.4, // compensa 0.4s de adiantamento natural das legendas do YouTube
     cinemaHighlightsCache: {}, // { partCode: [ {phraseIdx, term, type, pt}, ... ] }
     cinemaSavedTerms: {},      // { "term_lower": true }
 
@@ -236,7 +237,6 @@
     const matches = (highlights || []).filter(h => Number(h.phraseIdx) === idx && h.term);
     if (!matches.length) return html;
 
-    // Ordena termos maiores primeiro para evitar sobreposição parcial
     matches.sort((a, b) => String(b.term).length - String(a.term).length);
 
     matches.forEach(h => {
@@ -441,9 +441,11 @@
       highlightCinemaLine(0);
       app().showToast('🎬 Parte ' + l.code + ' concluída no Cinema! Reiniciando loop...');
     } else {
-      let found = DEEP.cinemaActiveIdx;
+      let found = 0;
+      const tSync = curr - (DEEP.cinemaSyncOffset || 0);
       for (let i = 0; i < l.phrases.length; i++) {
-        if (curr >= l.phrases[i].start - 0.1) found = i;
+        if (tSync >= l.phrases[i].start) found = i;
+        else break;
       }
       if (found !== DEEP.cinemaActiveIdx) {
         if (DEEP.cinemaEco) {
@@ -515,7 +517,6 @@
     const box = document.getElementById('eslCinemaSubs');
     if (box) {
       box.innerHTML = renderCinemaSubsHtml(l);
-      // Atualiza estado ativo dos 3 botões de modo
       const btns = document.querySelectorAll('.esl-cinema-controls-card .esl-cinema-btn');
       btns.forEach(b => {
         const oc = b.getAttribute('onclick') || '';
