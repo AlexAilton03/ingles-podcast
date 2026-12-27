@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inglês Podcast — Cockpit V8.0</title>
+  <title>Inglês Podcast — Cockpit V8.6</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="icon.jpeg" />
   <link rel="apple-touch-icon" href="icon.jpeg" />
@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="cockpit_modulos.css?v=8.0" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=8.6" />
   <style>
     :root {
       --bg: #0b1120;
@@ -254,7 +254,7 @@
       color: var(--accent);
     }
 
-    /* GAVETA DE CORTE UNIFICADO V5.7.1 */
+    /* GAVETA DE CORTE UNIFICADO V5.7.1 + 3 BOTÕES DISTRIBUÍDOS */
     .cut-drawer {
       display: none;
       background: var(--surface);
@@ -270,18 +270,31 @@
 
     .cut-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
 
     .cut-act-btn {
-      height: 34px;
+      height: 36px;
+      padding: 0 6px;
       border-radius: 8px;
       border: none;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-ai-cut {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
     }
 
     .btn-ai-map {
@@ -365,7 +378,7 @@
       border-radius: 99px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--muted);
       font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
@@ -386,7 +399,7 @@
       align-items: center;
       text-align: center;
       padding: 4px;
-      gap: 6px;
+      gap: 5px;
       min-height: 76px;
       overflow-y: auto;
     }
@@ -405,9 +418,17 @@
       opacity: 0.85;
     }
 
-    .en-text.pt-mode {
-      color: var(--sky);
-      font-weight: 600;
+    .pt-sub-text {
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--muted);
+      margin-top: 2px;
+      max-width: 96%;
+    }
+
+    .pt-sub-text.hidden {
+      display: none;
     }
 
     /* EQUALIZADOR + BARRA DE PROGRESSO */
@@ -942,18 +963,32 @@
 
     .m-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
 
-    .discard-link {
+    /* Botão Descartar no padrão do Alemão */
+    .esl-btn-discard {
       display: block;
       width: 100%;
-      margin-top: 10px;
-      padding: 4px;
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11.5px;
-      text-decoration: underline;
-      cursor: pointer;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #e11d48;
+      background: #fff1f2;
+      color: #e11d48;
+      font-size: 14.5px;
+      font-weight: 800;
       text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    body.dark .esl-btn-discard {
+      background: rgba(225, 29, 72, 0.15);
+      border-color: #fb7185;
+      color: #fb7185;
+    }
+
+    .esl-btn-discard:active {
+      transform: scale(0.99);
     }
 
     .toast {
@@ -992,11 +1027,13 @@
       .yt-shell { max-height: 360px; border-radius: 16px; }
       .util-row { gap: 10px; }
       .util-btn { height: 40px; font-size: 13px; border-radius: 11px; }
+      .cut-act-btn { height: 40px; font-size: 12.5px; }
       .focus-card { padding: 16px 20px; gap: 11px; border-radius: 18px; }
       .seg-bar { height: 6px; gap: 4px; }
       .card-meta, .chip, .pt-toggle-btn { font-size: 12.5px; }
       .pt-toggle-btn { padding: 4px 12px; }
       .en-text { font-size: 19.5px; line-height: 1.38; }
+      .pt-sub-text { font-size: 15px; line-height: 1.4; }
       .audio-prog { height: 7px; }
       .rewind-btn { height: 32px; padding: 0 16px; font-size: 12.5px; }
       .micro-counter { height: 32px; font-size: 12.5px; padding: 0 12px; }
@@ -1047,7 +1084,7 @@
           <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
         </div>
 
-        <!-- GAVETA DE CORTE UNIFICADO V5.7.1 -->
+        <!-- GAVETA DE CORTE UNIFICADO V5.7.1 + 3 BOTÕES -->
         <div id="cutDrawer" class="cut-drawer">
           <div class="esl-trimmer-box" style="margin-top:0;">
             <div class="esl-trimmer-track-wrap" id="trimmerTrackWrap">
@@ -1071,7 +1108,8 @@
             </div>
           </div>
           <div class="cut-actions">
-            <button class="cut-act-btn btn-ai-map" onclick="toggleVideoSize()">📺 Expandir / Ocultar Vídeo</button>
+            <button class="cut-act-btn btn-ai-cut" id="btnAiCut" onclick="runAiSurgicalCut()">✨ Corte Cirúrgico IA</button>
+            <button class="cut-act-btn btn-ai-map" onclick="toggleVideoSize()">📺 Expandir / Ocultar</button>
             <button class="cut-act-btn btn-lock-cut" id="btnLockCut" onclick="saveCurrentCut()">💾 Travar Corte</button>
           </div>
         </div>
@@ -1085,7 +1123,7 @@
               <span id="timeChip">0.0–0.0s</span>
             </div>
             <div class="meta-right">
-              <button id="btnTogglePt" class="pt-toggle-btn" onclick="togglePtMode()">🇧🇷 PT</button>
+              <button id="btnTogglePt" class="pt-toggle-btn active-pt" onclick="togglePtMode()">👁️ PT ON</button>
               <span id="srsChip" class="chip">Novo</span>
             </div>
           </div>
@@ -1097,6 +1135,7 @@
                 <div class="esl-loading-track"><div id="eslLoadFill" class="esl-loading-fill" style="width:22%;"></div></div>
               </div>
             </div>
+            <div id="ptSubText" class="pt-sub-text"></div>
             <div class="eq-wrap">
               <div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
               <div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>
@@ -1187,7 +1226,7 @@
           <button class="m-btn" onclick="cancelSaveModal()">Continuar</button>
           <button id="confirmSaveBtn" class="m-btn primary" onclick="confirmSaveExposure()">Somar na Planilha</button>
         </div>
-        <button class="discard-link" onclick="discardSession()">Descartar e zerar sem salvar</button>
+        <button class="esl-btn-discard" onclick="discardSession()">Descartar e zerar sem salvar</button>
       </div>
     </div>
 
@@ -1212,7 +1251,7 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.0) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.6) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwNsw1uKEicUeMWYmdfjU74IXBJA7xixRV1VY1DiZJ85l-V1EyjZ39ZdBEDnJD_8Ub/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -1279,7 +1318,7 @@
       lessonIdx: 0,
       phraseIdx: 0,
       srsOnly: false,
-      showPtMode: false,
+      showPtSub: true, // Tradução simultânea da Coluna E6+ ligada por padrão
       ptCache: {},
       doneSet: new Set(),
       playMode: 'phrase',
@@ -1343,6 +1382,8 @@
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
       const savedTheme = localStorage.getItem('esl_theme') || 'dark';
       applyThemeMode(savedTheme === 'light');
+      const savedPt = localStorage.getItem('esl_show_pt_sub');
+      if (savedPt !== null) STATE.showPtSub = (savedPt === '1');
       syncPtToggleBtn();
       syncRecButton();
       initTrimmerDrag();
@@ -1360,7 +1401,7 @@
       }
     }
 
-    /* ===== TRIMMER UNIFICADO (V5.7.1) ===== */
+    /* ===== TRIMMER UNIFICADO (V5.7.1) & CORTE CIRÚRGICO IA ===== */
     function updateTrimmerVisuals() {
       const p = currentPhrase();
       const l = currentLesson();
@@ -1415,7 +1456,59 @@
       });
     }
 
-    /* ===== ALTERNÂNCIA INGLÊS ↔ PORTUGUÊS ===== */
+    function runAiSurgicalCut() {
+      const l = currentLesson();
+      if (!l || !l.phrases || !l.phrases.length) return;
+
+      const btn = document.getElementById('btnAiCut');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Calibrando...'; }
+
+      const list = l.phrases;
+      const partStart = Number(l.partStart !== undefined ? l.partStart : list[0].start);
+      const partEnd = Number(l.partEnd !== undefined ? l.partEnd : list[list.length - 1].end);
+
+      function phraseWeight(txt) {
+        const clean = String(txt || '').trim();
+        const words = clean.split(/\s+/).filter(Boolean).length;
+        const pauses = (clean.match(/[,.;:!?]/g) || []).length;
+        return Math.max(2, clean.length * 0.08 + words * 0.35 + pauses * 0.45);
+      }
+
+      // Alinha blocos entre falas já travadas (🔒), preservando seus ajustes manuais
+      let i = 0;
+      let adjusted = 0;
+      while (i < list.length) {
+        if (list[i].locked) { i++; continue; }
+        const blockStartIdx = i;
+        while (i < list.length && !list[i].locked) i++;
+        const blockEndIdx = i - 1;
+
+        const segStart = blockStartIdx > 0 ? list[blockStartIdx - 1].end : partStart;
+        const segEnd = (blockEndIdx + 1 < list.length) ? list[blockEndIdx + 1].start : partEnd;
+        const totalDur = Math.max(0.6 * (blockEndIdx - blockStartIdx + 1), segEnd - segStart);
+
+        let sumW = 0;
+        for (let k = blockStartIdx; k <= blockEndIdx; k++) sumW += phraseWeight(list[k].en);
+
+        let cursor = segStart;
+        for (let k = blockStartIdx; k <= blockEndIdx; k++) {
+          const share = (phraseWeight(list[k].en) / sumW) * totalDur;
+          const nextCursor = (k === blockEndIdx) ? (segStart + totalDur) : (cursor + share);
+          list[k].start = Number(cursor.toFixed(2));
+          list[k].end = Number(Math.max(cursor + 0.35, nextCursor).toFixed(2));
+          cursor = list[k].end;
+          adjusted++;
+        }
+      }
+
+      setTimeout(() => {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Corte Cirúrgico IA'; }
+        renderAll();
+        showToast('✨ Corte Cirúrgico IA calibrado em ' + adjusted + ' fala(s)! Use o ajuste fino se quiser refinar.');
+      }, 280);
+    }
+
+    /* ===== TRADUÇÃO SIMULTÂNEA (COLUNA E6+ ABA 5) ===== */
     function isValidPtText(txt) {
       if (!txt) return false;
       const s = String(txt).trim();
@@ -1424,7 +1517,8 @@
     }
 
     function togglePtMode() {
-      STATE.showPtMode = !STATE.showPtMode;
+      STATE.showPtSub = !STATE.showPtSub;
+      localStorage.setItem('esl_show_pt_sub', STATE.showPtSub ? '1' : '0');
       syncPtToggleBtn();
       updateDisplayedPhraseText();
     }
@@ -1432,45 +1526,56 @@
     function syncPtToggleBtn() {
       const btn = document.getElementById('btnTogglePt');
       if (!btn) return;
-      btn.textContent = STATE.showPtMode ? '🇺🇸 EN' : '🇧🇷 PT';
-      btn.classList.toggle('active-pt', STATE.showPtMode);
+      btn.textContent = STATE.showPtSub ? '👁️ PT ON' : '🙈 PT OFF';
+      btn.classList.toggle('active-pt', STATE.showPtSub);
     }
 
     function updateDisplayedPhraseText() {
       const p = currentPhrase();
-      const el = document.getElementById('enText');
-      if (!p || !el) return;
+      const elEn = document.getElementById('enText');
+      const elPt = document.getElementById('ptSubText');
+      if (!p || !elEn) return;
 
-      if (!STATE.showPtMode) {
-        el.textContent = p.en;
-        el.className = 'en-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
+      elEn.textContent = p.en;
+      elEn.className = 'en-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
+
+      if (!elPt) return;
+      if (!STATE.showPtSub) {
+        elPt.className = 'pt-sub-text hidden';
+        elPt.textContent = '';
         return;
       }
 
-      el.className = 'en-text pt-mode' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
-      if (isValidPtText(p.pt)) { el.textContent = p.pt; return; }
-      if (STATE.ptCache[p.row]) { el.textContent = STATE.ptCache[p.row]; return; }
+      elPt.className = 'pt-sub-text';
+      if (isValidPtText(p.pt)) {
+        elPt.textContent = p.pt;
+        return;
+      }
+      if (STATE.ptCache[p.row]) {
+        elPt.textContent = STATE.ptCache[p.row];
+        return;
+      }
 
-      el.textContent = 'Traduzindo para português...';
+      elPt.textContent = 'Traduzindo...';
       const targetRow = p.row;
       fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(p.en) + '&langpair=en|pt-BR')
         .then(r => r.json())
         .then(data => {
           const translated = data && data.responseData && data.responseData.translatedText
             ? data.responseData.translatedText
-            : 'Tradução indisponível no momento.';
-          STATE.ptCache[targetRow] = translated;
+            : '';
+          if (translated) STATE.ptCache[targetRow] = translated;
           const curr = currentPhrase();
-          const activeEl = document.getElementById('enText');
-          if (STATE.showPtMode && curr && curr.row === targetRow && activeEl) {
-            activeEl.textContent = translated;
+          const activePt = document.getElementById('ptSubText');
+          if (STATE.showPtSub && curr && curr.row === targetRow && activePt) {
+            activePt.textContent = translated || '';
           }
         })
         .catch(() => {
           const curr = currentPhrase();
-          const activeEl = document.getElementById('enText');
-          if (STATE.showPtMode && curr && curr.row === targetRow && activeEl) {
-            activeEl.textContent = 'Não foi possível traduzir agora.';
+          const activePt = document.getElementById('ptSubText');
+          if (STATE.showPtSub && curr && curr.row === targetRow && activePt) {
+            activePt.textContent = '';
           }
         });
     }
@@ -1798,6 +1903,7 @@
       } else {
         zone.innerHTML =
           '<div id="enText" class="en-text"></div>' +
+          '<div id="ptSubText" class="pt-sub-text"></div>' +
           '<div class="eq-wrap">' +
           '<div id="eqBars" class="eq-bars"><span></span><span></span><span></span><span></span></div>' +
           '<div class="audio-prog"><div id="audioProgFill" class="audio-prog-fill"></div></div>' +
@@ -2034,9 +2140,11 @@
       if (!STATE.microLoopActive && STATE.fullPlaying) {
         const l = currentLesson();
         if (l && l.phrases.length) {
-          let foundIdx = STATE.phraseIdx;
+          let foundIdx = 0;
+          const tSync = curr - 0.35;
           for (let i = 0; i < l.phrases.length; i++) {
-            if (curr >= l.phrases[i].start - 0.08) foundIdx = i;
+            if (tSync >= l.phrases[i].start) foundIdx = i;
+            else break;
           }
           if (foundIdx !== STATE.phraseIdx) {
             STATE.phraseIdx = foundIdx;
@@ -2056,7 +2164,7 @@
           const completedCount = STATE.microLoopCount;
           if (completedCount === 15) {
             playMilestoneChime(1);
-            showToast('🔔 15x no -3s! Avalie ver em 🇧🇷 PT, abrir o Tutor IA ou clicar em ⏪ -3s para sair.');
+            showToast('🔔 15x no -3s! Avalie abrir o Tutor IA ou clicar em ⏪ -3s para sair.');
           }
           if (completedCount >= 25) startContinuousMicroAlarm();
           const nextCount = completedCount + 1;
@@ -2227,7 +2335,7 @@
       google.script.run
         .withSuccessHandler(res => {
           if (res && res.srsGeralSummary) STATE.srsGeralSummary = res.srsGeralSummary;
-          showToast(res.syncedSheet ? labelText + ' gravado na Aba 5 + 9_SRS_Geral!' : labelText + ' registrado!');
+          showToast(res.syncedSheet ? labelText + ' gravado na Aba 2 + 9_SRS_Geral!' : labelText + ' salvo no 9_SRS_Geral!');
         })
         .withFailureHandler(err => showToast('Erro SRS: ' + err.message))
         .esl_saveSrsGrade(l.code, p.en, g, Math.max(0, (p.idx || 1) - 1));
@@ -2767,6 +2875,6 @@
       fmtTime
     };
   </script>
-  <script src="cockpit_modulos.js?v=8.0"></script>
+  <script src="cockpit_modulos.js?v=8.6"></script>
 </body>
 </html>
