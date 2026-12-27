@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inglês Podcast — Cockpit V8.7</title>
+  <title>Inglês Podcast — Cockpit V8.8</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="icon.jpeg" />
   <link rel="apple-touch-icon" href="icon.jpeg" />
@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="cockpit_modulos.css?v=8.7" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=8.8" />
   <style>
     :root {
       --bg: #0b1120;
@@ -254,7 +254,7 @@
       color: var(--accent);
     }
 
-    /* GAVETA DE CORTE UNIFICADO */
+    /* GAVETA DE CORTE UNIFICADO + BARRA DE PASSO */
     .cut-drawer {
       display: none;
       background: var(--surface);
@@ -266,6 +266,39 @@
 
     .cut-drawer.open {
       display: block;
+    }
+
+    .cut-step-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin: 8px 0 6px;
+    }
+
+    .cut-step-chip {
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .cut-step-chip.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .esl-trimmer-step {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
 
     .cut-actions {
@@ -780,7 +813,7 @@
 
     .m-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
 
-    /* MODAL TUTOR IA · CONVERSAÇÃO NATIVA (PADRÃO ALEMÃO/FRANCÊS) */
+    /* MODAL TUTOR IA · CONVERSAÇÃO NATIVA */
     .tutor-copied-pill {
       display: inline-flex;
       align-items: center;
@@ -940,9 +973,10 @@
       .lesson-select, .timer-pill, .btn-save, .topbar .esl-btn-deep { height: 42px; font-size: 14px; border-radius: 12px; }
       .topbar .esl-btn-deep { padding: 0 16px; }
       .sat-body { padding: 12px 18px; gap: 11px; }
-      .yt-shell { max-height: 360px; border-radius: 16px; }
+      .yt-shell { max-height: 270px; border-radius: 16px; }
       .util-row { gap: 10px; }
       .util-btn { height: 40px; font-size: 13px; border-radius: 11px; }
+      .cut-step-chip { height: 30px; font-size: 12px; }
       .cut-act-btn { height: 40px; font-size: 12.5px; }
       .focus-card { padding: 16px 20px; gap: 11px; border-radius: 18px; }
       .seg-bar { height: 6px; gap: 4px; }
@@ -1000,7 +1034,7 @@
           <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
         </div>
 
-        <!-- GAVETA DE CORTE UNIFICADO + 3 BOTÕES -->
+        <!-- GAVETA DE CORTE UNIFICADO + BARRA DE PASSO (0.1s | 1s | 10s | 1m) + HOLD CONTÍNUO -->
         <div id="cutDrawer" class="cut-drawer">
           <div class="esl-trimmer-box" style="margin-top:0;">
             <div class="esl-trimmer-track-wrap" id="trimmerTrackWrap">
@@ -1010,16 +1044,24 @@
                 <div class="esl-trimmer-handle" id="trimmerHandleEnd" data-which="end" title="Arrastar Fim"></div>
               </div>
             </div>
+
+            <div class="cut-step-bar" id="cutStepBar">
+              <button class="cut-step-chip active" data-step="0.1" onclick="setCutStep(0.1)">0.1s</button>
+              <button class="cut-step-chip" data-step="1" onclick="setCutStep(1)">1s</button>
+              <button class="cut-step-chip" data-step="10" onclick="setCutStep(10)">10s</button>
+              <button class="cut-step-chip" data-step="60" onclick="setCutStep(60)">1m</button>
+            </div>
+
             <div class="esl-trimmer-controls">
               <div class="esl-trimmer-group">
-                <button class="esl-trimmer-step" onclick="nudgeCut('start', -0.10)">−</button>
+                <button class="esl-trimmer-step" data-cut-which="start" data-cut-dir="-1" title="Clique ou segure para recuar">−</button>
                 <span>Início: <b id="cutStartVal" onclick="promptCutTime('start')" title="Toque para digitar MM:SS" style="cursor:pointer;text-decoration:underline dotted;">00:00.0</b></span>
-                <button class="esl-trimmer-step" onclick="nudgeCut('start', 0.10)">+</button>
+                <button class="esl-trimmer-step" data-cut-which="start" data-cut-dir="1" title="Clique ou segure para avançar">+</button>
               </div>
               <div class="esl-trimmer-group">
-                <button class="esl-trimmer-step" onclick="nudgeCut('end', -0.10)">−</button>
+                <button class="esl-trimmer-step" data-cut-which="end" data-cut-dir="-1" title="Clique ou segure para recuar">−</button>
                 <span>Fim: <b id="cutEndVal" onclick="promptCutTime('end')" title="Toque para digitar MM:SS" style="cursor:pointer;text-decoration:underline dotted;">00:00.0</b></span>
-                <button class="esl-trimmer-step" onclick="nudgeCut('end', 0.10)">+</button>
+                <button class="esl-trimmer-step" data-cut-which="end" data-cut-dir="1" title="Clique ou segure para avançar">+</button>
               </div>
             </div>
           </div>
@@ -1099,7 +1141,7 @@
     <div id="eslDeepRoot"></div>
     <canvas id="esl-confetti-canvas"></canvas>
 
-    <!-- MODAL TUTOR IA · CONVERSAÇÃO NATIVA (PADRÃO ALEMÃO/FRANCÊS) -->
+    <!-- MODAL TUTOR IA · CONVERSAÇÃO NATIVA -->
     <div id="tutorNativeModal" class="modal-bg">
       <div class="modal">
         <div id="tutorStepLaunch">
@@ -1173,7 +1215,7 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.7) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V8.8) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwNsw1uKEicUeMWYmdfjU74IXBJA7xixRV1VY1DiZJ85l-V1EyjZ39ZdBEDnJD_8Ub/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -1257,6 +1299,11 @@
       isRecording: false,
       timerActive: false,
 
+      // Passo do ajuste manual de corte (0.1s | 1s | 10s | 60s) + Hold contínuo
+      cutStep: 0.1,
+      cutHoldDelay: null,
+      cutHoldInterval: null,
+
       // Micro-loop -3s
       microLoopActive: false,
       microLoopCount: 0,
@@ -1299,6 +1346,7 @@
       syncPtToggleBtn();
       syncRecButton();
       initTrimmerDrag();
+      initCutHoldButtons();
       setInterval(tickClocks, 1000);
       loadFromSheet();
     });
@@ -1313,7 +1361,7 @@
       }
     }
 
-    /* ===== FORMATAÇÃO MM:SS.d E DIGITAÇÃO DIRETA DO TEMPO ===== */
+    /* ===== FORMATAÇÃO MM:SS.d, DIGITAÇÃO DIRETA, CHIPS DE PASSO E HOLD CONTÍNUO ===== */
     function fmtMMSSDec(sec) {
       const val = Math.max(0, Number(sec) || 0);
       const totalTenths = Math.round(val * 10);
@@ -1333,6 +1381,56 @@
       if (parts.length === 3) return Number((parts[0] * 3600 + parts[1] * 60 + parts[2]).toFixed(2));
       if (parts.length === 2) return Number((parts[0] * 60 + parts[1]).toFixed(2));
       return null;
+    }
+
+    function setCutStep(stepSec) {
+      STATE.cutStep = Number(stepSec) || 0.1;
+      document.querySelectorAll('#cutStepBar .cut-step-chip').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === STATE.cutStep);
+      });
+    }
+
+    function syncCutDisplayOnly() {
+      const p = currentPhrase();
+      if (!p) return;
+      const elS = document.getElementById('cutStartVal');
+      const elE = document.getElementById('cutEndVal');
+      const elC = document.getElementById('timeChip');
+      if (elS) elS.textContent = fmtMMSSDec(p.start);
+      if (elE) elE.textContent = fmtMMSSDec(p.end);
+      if (elC) elC.textContent = fmtMMSSDec(p.start) + '–' + fmtMMSSDec(p.end) + (p.locked ? ' 🔒' : '');
+      updateTrimmerVisuals();
+    }
+
+    function stopCutHold() {
+      if (STATE.cutHoldDelay) { clearTimeout(STATE.cutHoldDelay); STATE.cutHoldDelay = null; }
+      if (STATE.cutHoldInterval) { clearInterval(STATE.cutHoldInterval); STATE.cutHoldInterval = null; }
+    }
+
+    function initCutHoldButtons() {
+      document.querySelectorAll('#cutDrawer .esl-trimmer-step[data-cut-which]').forEach(btn => {
+        const which = btn.dataset.cutWhich;
+        const dir = Number(btn.dataset.cutDir) || 1;
+
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          stopCutHold();
+          nudgeCut(which, dir * STATE.cutStep, true);
+          STATE.cutHoldDelay = setTimeout(() => {
+            STATE.cutHoldInterval = setInterval(() => {
+              nudgeCut(which, dir * STATE.cutStep, true);
+            }, 85);
+          }, 340);
+        });
+
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+          btn.addEventListener(ev, stopCutHold);
+        });
+      });
+
+      window.addEventListener('pointerup', stopCutHold);
+      window.addEventListener('pointercancel', stopCutHold);
+      window.addEventListener('blur', stopCutHold);
     }
 
     function promptCutTime(which) {
@@ -1397,10 +1495,7 @@
         const sec = Number((winStart + ratio * (winEnd - winStart)).toFixed(2));
         if (dragging === 'start') p.start = Math.min(sec, Number((p.end - 0.25).toFixed(2)));
         else p.end = Math.max(sec, Number((p.start + 0.25).toFixed(2)));
-        document.getElementById('cutStartVal').textContent = fmtMMSSDec(p.start);
-        document.getElementById('cutEndVal').textContent = fmtMMSSDec(p.end);
-        document.getElementById('timeChip').textContent = fmtMMSSDec(p.start) + '–' + fmtMMSSDec(p.end) + (p.locked ? ' 🔒' : '');
-        updateTrimmerVisuals();
+        syncCutDisplayOnly();
       }
 
       ['trimmerHandleStart', 'trimmerHandleEnd'].forEach(id => {
@@ -2132,7 +2227,6 @@
       const ytState = yt.getPlayerState ? yt.getPlayerState() : 1;
       const inSeekGrace = (Date.now() - STATE.seekStartedAt) < 550;
 
-      // Garante que o vídeo não escape para antes do início da parte/fala após o seek
       if (!inSeekGrace && ytState === 1 && curr < STATE.clipStartSec - 1.2) {
         try { yt.seekTo(STATE.clipStartSec, true); STATE.seekStartedAt = Date.now(); } catch (e) {}
       }
@@ -2353,19 +2447,43 @@
       d.classList.toggle('open');
       document.getElementById('btnCutToggle').classList.toggle('on', d.classList.contains('open'));
       if (d.classList.contains('open')) updateTrimmerVisuals();
+      else stopCutHold();
     }
 
-    function nudgeCut(which, delta) {
+    function nudgeCut(which, delta, fastUpdate) {
       const p = currentPhrase();
       const l = currentLesson();
       if (!p) return;
-      if (which === 'start') p.start = Math.max(0, Math.min(Number((p.end - 0.20).toFixed(2)), Number((p.start + delta).toFixed(2))));
-      else p.end = Math.max(p.start + 0.20, Number((p.end + delta).toFixed(2)));
+
+      const curDur = Math.max(2.0, Number((p.end - p.start).toFixed(2)));
+      const isJump = Math.abs(delta) >= 5;
+
+      if (which === 'start') {
+        const nextStart = Math.max(0, Number((p.start + delta).toFixed(2)));
+        if (isJump && nextStart >= p.end - 0.20) {
+          p.start = nextStart;
+          p.end = Number((p.start + curDur).toFixed(2));
+        } else {
+          p.start = Math.max(0, Math.min(Number((p.end - 0.20).toFixed(2)), nextStart));
+        }
+      } else {
+        const nextEnd = Math.max(0.40, Number((p.end + delta).toFixed(2)));
+        if (isJump && nextEnd <= p.start + 0.20) {
+          p.end = nextEnd;
+          p.start = Math.max(0, Number((p.end - curDur).toFixed(2)));
+          if (p.end <= p.start + 0.20) p.end = Number((p.start + 0.40).toFixed(2));
+        } else {
+          p.end = Math.max(p.start + 0.20, nextEnd);
+        }
+      }
+
       if (l && l.phrases && l.phrases.length) {
         l.partStart = Math.min.apply(null, l.phrases.map(x => x.start));
         l.partEnd = Math.max.apply(null, l.phrases.map(x => x.end));
       }
-      renderAll();
+
+      if (fastUpdate) syncCutDisplayOnly();
+      else renderAll();
     }
 
     function saveCurrentCut() {
@@ -2778,7 +2896,7 @@
       fmtTime
     };
   </script>
-  <script src="cockpit_modulos.js?v=8.7"></script>
+  <script src="cockpit_modulos.js?v=8.8"></script>
 </body>
 </html>
-<!-- === FIM DO INDEX.HTML V8.7 === -->
+<!-- === FIM DO INDEX.HTML V8.8 === -->
