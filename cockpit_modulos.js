@@ -1,8 +1,8 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V8.6 ROTATIVO (cockpit_modulos.js)
+ * COCKPIT DE INGLÊS (ESL) — V8.7 ROTATIVO (cockpit_modulos.js)
  * Painel Deep 2x3 + Cinema Travado (Highlights Azuis + Sync Fina)
- * + 14 Pílulas (10q, ≥85%) + Ditado + SRS Geral + Boletim Padrão Alemão (B1 → C1)
+ * + 14 Pílulas (10q, ≥85%, Pílula 7 sempre livre) + Ditado + SRS Geral + Boletim
  * ==============================================================================
  */
 
@@ -115,6 +115,8 @@
 
   function isPillUnlocked(idx) {
     if (idx === 0) return true;
+    // Pílula 7 (Gramática & Raio-X) sempre desbloqueada para leitura e revisão diária
+    if (PILLS_META[idx] && PILLS_META[idx].id === 'b7') return true;
     const prog = loadProgress();
     const prevId = PILLS_META[idx - 1].id;
     return Number(prog.pills[prevId] || 0) >= 85;
@@ -191,7 +193,7 @@
       '<div class="esl-deep-grid">' +
         '<button class="esl-deep-card" onclick="ESL_DEEP.openTutor()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎙️</span>' + renderRingHtml(100) + '</div>' +
-          '<div><div class="esl-deep-title">Tutor IA</div><div class="esl-deep-sub">Conversação guiada + Diário na Aba 8</div></div>' +
+          '<div><div class="esl-deep-title">Tutor IA</div><div class="esl-deep-sub">Conversação Nativa (Gemini/Claude) + Diário</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openPodcast()">' +
@@ -795,7 +797,7 @@
 
   function completeReading() {
     markPillScore('b6', 100);
-    app().showToast('✅ Leitura concluída (100%)! Pílula 7 desbloqueada.');
+    app().showToast('✅ Leitura concluída (100%)!');
     openExercisesHub();
   }
 
@@ -1499,3 +1501,4 @@
     archiveCurrentVideo
   };
 })();
+// === FIM DO COCKPIT_MODULOS.JS V8.7 ===
