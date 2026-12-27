@@ -1,7 +1,7 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V8.7 ROTATIVO (cockpit_modulos.js)
- * Painel Deep 2x3 + Cinema Travado (Highlights Azuis + Sync Fina)
+ * COCKPIT DE INGLÊS (ESL) — V8.8 ROTATIVO (cockpit_modulos.js)
+ * Painel Deep 2x3 + Cinema Travado (Holofote Sync Blindado + Highlights Azuis)
  * + 14 Pílulas (10q, ≥85%, Pílula 7 sempre livre) + Ditado + SRS Geral + Boletim
  * ==============================================================================
  */
@@ -14,14 +14,17 @@
     cinemaPlayer: null,
     cinemaReady: false,
     cinemaPlaying: false,
+    cinemaLoadedVideoId: '',
+    cinemaSeekStartedAt: 0,
     cinemaRaf: null,
     cinemaMode: 'en_pt', // 'en_pt' | 'en' | 'blind'
     cinemaEco: false,
+    cinemaEcoPaused: false,
     cinemaEcoTimer: null,
     cinemaSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
     cinemaSpeedIdx: 0,
     cinemaActiveIdx: 0,
-    cinemaSyncOffset: 0.4, // compensa 0.4s de adiantamento natural das legendas do YouTube
+    cinemaSyncOffset: 0.25, // compensa leve adiantamento natural das legendas do YouTube
     cinemaHighlightsCache: {}, // { partCode: [ {phraseIdx, term, type, pt}, ... ] }
     cinemaSavedTerms: {},      // { "term_lower": true }
 
@@ -231,7 +234,7 @@
   }
 
   /* ==========================================================================
-   * 4. MODO CINEMA CONTÍNUO (TRAVADO + HIGHLIGHTS AZUIS CLICÁVEIS + TAP-TO-MINE)
+   * 4. MODO CINEMA CONTÍNUO (HOLOFOTE SYNC BLINDADO + HIGHLIGHTS AZUIS)
    * ========================================================================== */
 
   function formatEnWithHighlights(text, idx, highlights) {
@@ -291,7 +294,10 @@
           DEEP.cinemaHighlightsCache[l.code] = res.highlights;
           if (DEEP.activeView === 'cinema') {
             const box = document.getElementById('eslCinemaSubs');
-            if (box) box.innerHTML = renderCinemaSubsHtml(l);
+            if (box) {
+              box.innerHTML = renderCinemaSubsHtml(l);
+              highlightCinemaLine(DEEP.cinemaActiveIdx, false);
+            }
           }
         }
       })
@@ -341,6 +347,7 @@
     }
 
     DEEP.cinemaActiveIdx = 0;
+    DEEP.cinemaEcoPaused = false;
     const speedLabel = DEEP.cinemaSpeeds[DEEP.cinemaSpeedIdx] + 'x';
     const subsHtml = renderCinemaSubsHtml(l);
 
@@ -369,9 +376,49 @@
     fetchCinemaHighlights(l);
   }
 
+  function cinemaFindPhraseIdx(l, sec) {
+    if (!l || !l.phrases || !l.phrases.length) return 0;
+    const tSync = Math.max(0, Number(sec) || 0) - (DEEP.cinemaSyncOffset || 0);
+    let fallback = 0;
+    for (let i = 0; i < l.phrases.length; i++) {
+      const p = l.phrases[i];
+      if (tSync >= p.start && tSync < p.end) return i;
+      if (tSync >= p.start) fallback = i;
+    }
+    return fallback;
+  }
+
+  function startCinemaMonitor() {
+    cancelAnimationFrame(DEEP.cinemaRaf);
+    DEEP.cinemaRaf = requestAnimationFrame(monitorCinema);
+  }
+
+  function cinemaSeekAndPlay(l, targetSec) {
+    const yt = DEEP.cinemaPlayer;
+    if (!l || !yt || !DEEP.cinemaReady) return;
+    const target = Math.max(0, Number(targetSec) || 0);
+    DEEP.cinemaSeekStartedAt = Date.now();
+    try { yt.setPlaybackRate(DEEP.cinemaSpeeds[DEEP.cinemaSpeedIdx]); } catch (e) {}
+    try {
+      const st = yt.getPlayerState ? yt.getPlayerState() : -1;
+      if (st === -1 || st === 5 || DEEP.cinemaLoadedVideoId !== l.youtubeId) {
+        DEEP.cinemaLoadedVideoId = l.youtubeId;
+        yt.loadVideoById({ videoId: l.youtubeId, startSeconds: target });
+      } else {
+        yt.seekTo(target, true);
+        yt.playVideo();
+      }
+    } catch (e) {
+      try { yt.seekTo(target, true); yt.playVideo(); } catch (e2) {}
+    }
+  }
+
   function initCinemaPlayer(l) {
     if (!l.youtubeId || typeof YT === 'undefined' || !YT.Player) return;
     DEEP.cinemaReady = false;
+    DEEP.cinemaLoadedVideoId = l.youtubeId;
+    const partStart = Math.max(0, Number(l.partStart || (l.phrases[0] ? l.phrases[0].start : 0)) || 0);
+
     DEEP.cinemaPlayer = new YT.Player('eslCinemaYtDiv', {
       videoId: l.youtubeId,
       playerVars: {
@@ -379,12 +426,55 @@
         rel: 0,
         modestbranding: 1,
         controls: 1,
-        start: Math.floor(l.partStart || 0)
+        start: Math.floor(partStart)
       },
       events: {
         onReady: () => {
           DEEP.cinemaReady = true;
           try { DEEP.cinemaPlayer.setPlaybackRate(DEEP.cinemaSpeeds[DEEP.cinemaSpeedIdx]); } catch (e) {}
+          if (partStart > 0) {
+            try { DEEP.cinemaPlayer.cueVideoById({ videoId: l.youtubeId, startSeconds: partStart }); } catch (e) {}
+          }
+        },
+        onStateChange: (e) => {
+          if (DEEP.activeView !== 'cinema' || !DEEP.cinemaPlayer || !DEEP.cinemaReady) return;
+          const currL = app().currentLesson();
+          if (!currL || !currL.phrases.length) return;
+          const btn = document.getElementById('eslCinPlayBtn');
+          const pStart = Math.max(0, Number(currL.partStart || currL.phrases[0].start) || 0);
+
+          if (e.data === YT.PlayerState.PLAYING) {
+            DEEP.cinemaEcoPaused = false;
+            const inGrace = (Date.now() - DEEP.cinemaSeekStartedAt) < 600;
+            const curr = DEEP.cinemaPlayer.getCurrentTime ? (DEEP.cinemaPlayer.getCurrentTime() || 0) : pStart;
+
+            if (!inGrace && curr < pStart - 1.5) {
+              DEEP.cinemaSeekStartedAt = Date.now();
+              try { DEEP.cinemaPlayer.seekTo(pStart, true); } catch (err) {}
+            }
+
+            if (!DEEP.cinemaPlaying) {
+              DEEP.cinemaPlaying = true;
+              app().startSessionRec(false);
+              if (btn) btn.textContent = '⏸ Pausar';
+            }
+            startCinemaMonitor();
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            if (DEEP.cinemaEcoPaused) return;
+            DEEP.cinemaPlaying = false;
+            cancelAnimationFrame(DEEP.cinemaRaf);
+            if (btn) btn.textContent = '▶ Continuar';
+          } else if (e.data === YT.PlayerState.ENDED) {
+            const prog = loadProgress();
+            prog.cinema = 100;
+            saveProgress(prog);
+            if (DEEP.cinemaPlaying) {
+              DEEP.cinemaActiveIdx = 0;
+              highlightCinemaLine(0, true);
+              cinemaSeekAndPlay(currL, pStart);
+              startCinemaMonitor();
+            }
+          }
         }
       }
     });
@@ -392,6 +482,7 @@
 
   function stopCinema() {
     DEEP.cinemaPlaying = false;
+    DEEP.cinemaEcoPaused = false;
     clearTimeout(DEEP.cinemaEcoTimer);
     cancelAnimationFrame(DEEP.cinemaRaf);
     if (DEEP.cinemaPlayer) {
@@ -399,6 +490,7 @@
       DEEP.cinemaPlayer = null;
     }
     DEEP.cinemaReady = false;
+    DEEP.cinemaLoadedVideoId = '';
   }
 
   function cinemaTogglePlay() {
@@ -411,6 +503,7 @@
     const btn = document.getElementById('eslCinPlayBtn');
     if (DEEP.cinemaPlaying) {
       DEEP.cinemaPlaying = false;
+      DEEP.cinemaEcoPaused = false;
       clearTimeout(DEEP.cinemaEcoTimer);
       cancelAnimationFrame(DEEP.cinemaRaf);
       try { DEEP.cinemaPlayer.pauseVideo(); } catch (e) {}
@@ -418,65 +511,91 @@
       return;
     }
 
-    const curr = DEEP.cinemaPlayer.getCurrentTime ? DEEP.cinemaPlayer.getCurrentTime() : l.partStart;
-    if (curr < l.partStart || curr >= l.partEnd - 0.3) {
-      DEEP.cinemaPlayer.seekTo(l.partStart, true);
-    }
+    const pStart = Math.max(0, Number(l.partStart || l.phrases[0].start) || 0);
+    const pEnd = Math.max(pStart + 1, Number(l.partEnd || l.phrases[l.phrases.length - 1].end) || (pStart + 60));
+    const curr = DEEP.cinemaPlayer.getCurrentTime ? (DEEP.cinemaPlayer.getCurrentTime() || 0) : pStart;
+    const startTarget = (curr < pStart - 0.5 || curr >= pEnd - 0.3) ? pStart : curr;
+
+    DEEP.cinemaEcoPaused = false;
+    clearTimeout(DEEP.cinemaEcoTimer);
     DEEP.cinemaPlaying = true;
-    DEEP.cinemaPlayer.playVideo();
+    DEEP.cinemaActiveIdx = cinemaFindPhraseIdx(l, startTarget);
+    highlightCinemaLine(DEEP.cinemaActiveIdx, true);
+
     if (btn) btn.textContent = '⏸ Pausar';
-    monitorCinema();
+    cinemaSeekAndPlay(l, startTarget);
+    startCinemaMonitor();
   }
 
   function monitorCinema() {
-    if (!DEEP.cinemaPlaying || !DEEP.cinemaPlayer || !DEEP.cinemaReady) return;
+    if (!DEEP.cinemaPlaying || !DEEP.cinemaPlayer || !DEEP.cinemaReady || DEEP.activeView !== 'cinema') return;
     const l = app().currentLesson();
-    if (!l) return;
+    if (!l || !l.phrases.length) return;
 
-    const curr = DEEP.cinemaPlayer.getCurrentTime() || 0;
-    if (curr >= l.partEnd - 0.1) {
+    const pStart = Math.max(0, Number(l.partStart || l.phrases[0].start) || 0);
+    const pEnd = Math.max(pStart + 1, Number(l.partEnd || l.phrases[l.phrases.length - 1].end) || (pStart + 60));
+    const curr = DEEP.cinemaPlayer.getCurrentTime ? (DEEP.cinemaPlayer.getCurrentTime() || 0) : pStart;
+    const ytState = DEEP.cinemaPlayer.getPlayerState ? DEEP.cinemaPlayer.getPlayerState() : 1;
+    const inSeekGrace = (Date.now() - DEEP.cinemaSeekStartedAt) < 600;
+
+    if (!inSeekGrace && ytState === 1 && curr < pStart - 1.5) {
+      DEEP.cinemaSeekStartedAt = Date.now();
+      try { DEEP.cinemaPlayer.seekTo(pStart, true); } catch (e) {}
+      DEEP.cinemaRaf = requestAnimationFrame(monitorCinema);
+      return;
+    }
+
+    if (!inSeekGrace && ytState === 1 && curr >= pEnd - 0.1) {
       const prog = loadProgress();
       prog.cinema = 100;
       saveProgress(prog);
-      DEEP.cinemaPlayer.seekTo(l.partStart, true);
       DEEP.cinemaActiveIdx = 0;
-      highlightCinemaLine(0);
+      highlightCinemaLine(0, true);
+      cinemaSeekAndPlay(l, pStart);
       app().showToast('🎬 Parte ' + l.code + ' concluída no Cinema! Reiniciando loop...');
-    } else {
-      let found = 0;
-      const tSync = curr - (DEEP.cinemaSyncOffset || 0);
-      for (let i = 0; i < l.phrases.length; i++) {
-        if (tSync >= l.phrases[i].start) found = i;
-        else break;
-      }
+    } else if (!inSeekGrace && ytState === 1) {
+      const found = cinemaFindPhraseIdx(l, curr);
       if (found !== DEEP.cinemaActiveIdx) {
         if (DEEP.cinemaEco) {
           DEEP.cinemaActiveIdx = found;
-          highlightCinemaLine(found);
-          DEEP.cinemaPlayer.pauseVideo();
+          highlightCinemaLine(found, true);
+          DEEP.cinemaEcoPaused = true;
+          try { DEEP.cinemaPlayer.pauseVideo(); } catch (e) {}
+          clearTimeout(DEEP.cinemaEcoTimer);
           DEEP.cinemaEcoTimer = setTimeout(() => {
-            if (DEEP.cinemaPlaying && DEEP.cinemaPlayer) {
-              DEEP.cinemaPlayer.playVideo();
-              DEEP.cinemaRaf = requestAnimationFrame(monitorCinema);
+            DEEP.cinemaEcoPaused = false;
+            if (DEEP.cinemaPlaying && DEEP.cinemaPlayer && DEEP.activeView === 'cinema') {
+              try { DEEP.cinemaPlayer.playVideo(); } catch (e) {}
+              startCinemaMonitor();
             }
           }, 1800);
           return;
         }
         DEEP.cinemaActiveIdx = found;
-        highlightCinemaLine(found);
+        highlightCinemaLine(found, true);
       }
     }
+
     DEEP.cinemaRaf = requestAnimationFrame(monitorCinema);
   }
 
-  function highlightCinemaLine(idx) {
+  function highlightCinemaLine(idx, shouldScroll) {
     const box = document.getElementById('eslCinemaSubs');
     if (!box) return;
     const lines = box.querySelectorAll('.esl-sub-line');
+    let activeEl = null;
     lines.forEach((el, i) => {
-      el.classList.toggle('active', i === idx);
-      if (i === idx) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const isAct = i === idx;
+      el.classList.toggle('active', isAct);
+      if (isAct) activeEl = el;
     });
+    if (activeEl && shouldScroll !== false) {
+      const boxRect = box.getBoundingClientRect();
+      const elRect = activeEl.getBoundingClientRect();
+      const offsetInBox = (elRect.top - boxRect.top) + box.scrollTop;
+      const targetTop = Math.max(0, offsetInBox - (box.clientHeight * 0.30));
+      box.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
   }
 
   function cinemaSeekLine(idx) {
@@ -487,19 +606,31 @@
       if (el) el.classList.toggle('peek');
     }
     if (DEEP.cinemaPlayer && DEEP.cinemaReady) {
+      app().startSessionRec(false);
+      clearTimeout(DEEP.cinemaEcoTimer);
+      DEEP.cinemaEcoPaused = false;
       DEEP.cinemaActiveIdx = idx;
-      highlightCinemaLine(idx);
-      DEEP.cinemaPlayer.seekTo(l.phrases[idx].start, true);
-      if (!DEEP.cinemaPlaying) cinemaTogglePlay();
+      DEEP.cinemaPlaying = true;
+      const btn = document.getElementById('eslCinPlayBtn');
+      if (btn) btn.textContent = '⏸ Pausar';
+      highlightCinemaLine(idx, true);
+      cinemaSeekAndPlay(l, l.phrases[idx].start);
+      startCinemaMonitor();
     }
   }
 
   function cinemaJump(delta) {
     const l = app().currentLesson();
     if (!l || !DEEP.cinemaPlayer || !DEEP.cinemaReady) return;
-    const curr = DEEP.cinemaPlayer.getCurrentTime() || l.partStart;
-    const target = Math.max(l.partStart, Math.min(l.partEnd - 0.5, curr + delta));
-    DEEP.cinemaPlayer.seekTo(target, true);
+    const pStart = Math.max(0, Number(l.partStart || l.phrases[0].start) || 0);
+    const pEnd = Math.max(pStart + 1, Number(l.partEnd || l.phrases[l.phrases.length - 1].end) || (pStart + 60));
+    const curr = DEEP.cinemaPlayer.getCurrentTime ? (DEEP.cinemaPlayer.getCurrentTime() || pStart) : pStart;
+    const target = Math.max(pStart, Math.min(pEnd - 0.5, curr + delta));
+
+    DEEP.cinemaSeekStartedAt = Date.now();
+    DEEP.cinemaActiveIdx = cinemaFindPhraseIdx(l, target);
+    highlightCinemaLine(DEEP.cinemaActiveIdx, true);
+    try { DEEP.cinemaPlayer.seekTo(target, true); } catch (e) {}
   }
 
   function cinemaCycleSpeed() {
@@ -519,6 +650,7 @@
     const box = document.getElementById('eslCinemaSubs');
     if (box) {
       box.innerHTML = renderCinemaSubsHtml(l);
+      highlightCinemaLine(DEEP.cinemaActiveIdx, false);
       const btns = document.querySelectorAll('.esl-cinema-controls-card .esl-cinema-btn');
       btns.forEach(b => {
         const oc = b.getAttribute('onclick') || '';
@@ -533,6 +665,10 @@
 
   function cinemaToggleEco() {
     DEEP.cinemaEco = !DEEP.cinemaEco;
+    if (!DEEP.cinemaEco) {
+      clearTimeout(DEEP.cinemaEcoTimer);
+      DEEP.cinemaEcoPaused = false;
+    }
     const btn = document.getElementById('eslCinEcoBtn');
     if (btn) btn.classList.toggle('active', DEEP.cinemaEco);
     app().showToast(DEEP.cinemaEco ? '🗣️ Modo Eco ligado: pausa 1,8s a cada fala para Shadowing!' : '🗣️ Modo Eco desligado.');
@@ -811,7 +947,7 @@
         '<button class="esl-nav-btn" onclick="ESL_DEEP.openExercisesHub()">← 14 Pílulas</button>' +
       '</div>' +
       '<div class="esl-subtabs">' +
-        '<button class="esl-subtab-btn' + (tab === 'explain' ? ' active' : '') + '" onclick="ESL_DEEP.switchGrammarTab(\'explain\')">📖 Explicação</button>' +
+        '<button class="esl-subtab-btn' + (tab === 'explain' ? ' active' : '') + '" onclick="ESL_DEEP.switchGrammarTab(\'explain\')">📖 Explicação (' + topics.length + ')</button>' +
         '<button class="esl-subtab-btn' + (tab === 'praticar' ? ' active' : '') + '" onclick="ESL_DEEP.switchGrammarTab(\'praticar\')">🎯 Praticar (' + praticar.length + ')</button>' +
       '</div>';
 
@@ -1501,4 +1637,4 @@
     archiveCurrentVideo
   };
 })();
-// === FIM DO COCKPIT_MODULOS.JS V8.7 ===
+// === FIM DO COCKPIT_MODULOS.JS V8.8 ===
