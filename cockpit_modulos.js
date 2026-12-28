@@ -1,7 +1,8 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V8.9 ROTATIVO (cockpit_modulos.js)
- * Painel Deep 2x3 + Cinema Travado (Holofote Sync Blindado + Highlights + YouGlish)
+ * COCKPIT DE INGLÊS (ESL) — V9.0 ROTATIVO (cockpit_modulos.js)
+ * Painel Deep 2x3 + Podcast & Acervo Permanente (MP3 Drive + Col. J + Telemetria)
+ * + Cinema Travado (Holofote Sync Blindado + Highlights Azuis + YouGlish)
  * + 14 Pílulas (10q, ≥85%, Pílula 7 Deep + Fila 10q/Tópico + YouTube Curado)
  * + Ditado + SRS Geral + Boletim
  * ==============================================================================
@@ -29,10 +30,23 @@
     cinemaHighlightsCache: {}, // { partCode: [ {phraseIdx, term, type, pt}, ... ] }
     cinemaSavedTerms: {},      // { "term_lower": true }
 
-    // Podcast hands-free
+    // Podcast & Acervo Permanente (MP3 Google Drive)
     podPlaying: false,
-    podIdx: 0,
-    podTimer: null,
+    podAudio: null,
+    podAudioCache: {},
+    podItems: [],
+    podCurrentVlog: '',
+    podTab: 'current',
+    podStatusFilter: 'all',
+    podSearch: '',
+    podSelectedRow: null,
+    podLoadedRow: null,
+    podSpeeds: [1.0, 1.15, 1.25, 1.5, 0.85],
+    podSpeedIdx: 0,
+    podLoop: false,
+    podTicker: null,
+    podSessionSec: 0,
+    podStartTimeStr: '',
 
     // Exercícios (14 pílulas)
     exActiveMod: null,
@@ -231,7 +245,7 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openPodcast()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎧</span>' + renderRingHtml(prog.podcast || 0) + '</div>' +
-          '<div><div class="esl-deep-title">Podcast & Áudio</div><div class="esl-deep-sub">Escuta contínua hands-free da parte ' + escHtml(l ? l.code : 'P1') + '</div></div>' +
+          '<div><div class="esl-deep-title">Podcast & Acervo</div><div class="esl-deep-sub">MP3 real do Drive (3_Lado_B_Midia) + Telemetria</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openCinema()">' +
@@ -766,89 +780,434 @@
   }
 
   /* ==========================================================================
-   * 5. PODCAST & ÁUDIO CONTÍNUO (HANDS-FREE DA PARTE ATIVA)
+   * 5. PODCAST & ACERVO PERMANENTE (MP3 DO DRIVE + TEMPO ACUMULADO COL. J)
    * ========================================================================== */
+
+  function ensurePodcastStyles() {
+    if (document.getElementById('eslPodV9Styles')) return;
+    const st = document.createElement('style');
+    st.id = 'eslPodV9Styles';
+    st.textContent =
+      '.esl-pod-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}' +
+      '.esl-pod-kpi{background:var(--esl-card,#fff);border:1px solid var(--esl-border,#e2e8f0);border-radius:12px;padding:10px 12px;}' +
+      '.esl-pod-kpi-lbl{font-size:11px;font-weight:700;color:var(--esl-muted,#64748b);text-transform:uppercase;}' +
+      '.esl-pod-kpi-val{font-size:18px;font-weight:900;color:var(--esl-text,#0f172a);margin-top:2px;}' +
+      '.esl-pod-player{background:var(--esl-card,#fff);border:1.5px solid var(--esl-primary,#4f46e5);border-radius:14px;padding:14px;margin-bottom:12px;}' +
+      '.esl-pod-seek{width:100%;accent-color:var(--esl-primary,#4f46e5);cursor:pointer;margin:8px 0 4px;}' +
+      '.esl-pod-times{display:flex;justify-content:space-between;font-size:11.5px;color:var(--esl-muted,#64748b);font-variant-numeric:tabular-nums;margin-bottom:10px;}' +
+      '.esl-pod-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;}' +
+      '.esl-pod-search{flex:1;min-width:140px;padding:7px 10px;border-radius:9px;border:1px solid var(--esl-border,#cbd5e1);background:var(--esl-card,#fff);color:var(--esl-text,#0f172a);font-size:13px;}' +
+      '.esl-pod-item{background:var(--esl-card,#fff);border:1px solid var(--esl-border,#e2e8f0);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;}' +
+      '.esl-pod-item.is-selected{border-color:var(--esl-primary,#4f46e5);background:var(--esl-card-soft,#f8fafc);}' +
+      '.esl-pod-item.is-done{border-left:4px solid var(--esl-success,#10b981);}' +
+      '@media(max-width:520px){.esl-pod-kpis{grid-template-columns:1fr;}}';
+    document.head.appendChild(st);
+  }
+
+  function fmtPodTime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function base64ToBlobUrl(base64, mime) {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime || 'audio/mpeg' }));
+  }
 
   function openPodcast() {
     stopAllMedia();
+    ensurePodcastStyles();
     DEEP.activeView = 'podcast';
-    const l = app().currentLesson();
-    if (!l) return;
-    DEEP.podIdx = 0;
+    DEEP.podTab = DEEP.podTab || 'current';
+    DEEP.podStatusFilter = DEEP.podStatusFilter || 'all';
+    DEEP.podSearch = DEEP.podSearch || '';
+    DEEP.podSpeeds = [1.0, 1.15, 1.25, 1.5, 0.85];
+    if (DEEP.podSpeedIdx === undefined) DEEP.podSpeedIdx = 0;
+    if (DEEP.podLoop === undefined) DEEP.podLoop = false;
+    DEEP.podAudioCache = DEEP.podAudioCache || {};
 
-    const listHtml = l.phrases.map((p, i) =>
-      '<div class="esl-sub-line" id="eslPodLine_' + i + '" onclick="ESL_DEEP.playPodcastFrom(' + i + ')">' +
-        '<div class="esl-sub-en">' + (i + 1) + '. ' + escHtml(p.en) + '</div>' +
-        (p.pt ? '<div class="esl-sub-pt">' + escHtml(p.pt) + '</div>' : '') +
-      '</div>'
-    ).join('');
+    renderShell(
+      '🎧 Podcast & Acervo',
+      '<div style="text-align:center;padding:34px;color:var(--esl-muted);">Carregando acervo permanente da aba <b>3_Lado_B_Midia</b>...</div>',
+      true
+    );
 
-    const html =
-      '<div class="esl-cinema-controls-card" style="margin-bottom:10px;">' +
-        '<div style="font-size:13px;color:var(--esl-muted);">Escuta contínua narrada das ' + l.phrases.length + ' frases de <b>' + escHtml(l.code) + '</b> (ideal para revisar sem olhar para o vídeo).</div>' +
-        '<div class="esl-cinema-btn-row">' +
-          '<button class="esl-cinema-btn active" id="eslPodPlayBtn" onclick="ESL_DEEP.togglePodcast()">▶ Ouvir Sequência</button>' +
-          '<button class="esl-cinema-btn" onclick="ESL_DEEP.stopPodcast()">⏹ Parar</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="esl-cinema-subs-card">' + listHtml + '</div>';
+    podReload();
+  }
 
-    renderShell('🎧 Podcast & Áudio • ' + l.code, html, true);
+  function podReload() {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.ok) {
+          app().showToast('Erro ao carregar acervo de podcasts.');
+          openPanel();
+          return;
+        }
+        DEEP.podItems = res.items || [];
+        DEEP.podCurrentVlog = res.currentVideoTitle || (app().STATE && app().STATE.videoTitle) || '';
+
+        const filteredCurr = getFilteredPodcasts('current');
+        if (DEEP.podTab === 'current' && !filteredCurr.length && DEEP.podItems.length) {
+          DEEP.podTab = 'all';
+        }
+        if (!DEEP.podSelectedRow && DEEP.podItems.length) {
+          const listNow = getFilteredPodcasts(DEEP.podTab);
+          DEEP.podSelectedRow = (listNow[0] || DEEP.podItems[0]).row;
+        }
+        renderPodcastView();
+      })
+      .withFailureHandler(err => {
+        app().showToast('Erro Podcast: ' + err.message);
+        renderShell(
+          '🎧 Podcast & Acervo',
+          '<div class="esl-dict-card" style="text-align:center;padding:24px;">' +
+            '<div style="font-size:26px;margin-bottom:8px;">⚠️</div>' +
+            '<div style="font-weight:800;margin-bottom:6px;">Não foi possível ler a aba 3_Lado_B_Midia</div>' +
+            '<div style="font-size:13px;color:var(--esl-muted);margin-bottom:14px;">' + escHtml(err.message) + '</div>' +
+            '<button class="esl-cinema-btn active" onclick="ESL_DEEP.podReload()">🔄 Tentar Novamente</button>' +
+          '</div>',
+          true
+        );
+      })
+      .esl_getPodcastLibrary();
+  }
+
+  function getFilteredPodcasts(tabOverride) {
+    const items = DEEP.podItems || [];
+    const tab = tabOverride || DEEP.podTab || 'all';
+    const currTitle = String(DEEP.podCurrentVlog || '').toLowerCase().trim();
+    const q = String(DEEP.podSearch || '').toLowerCase().trim();
+    const stFilter = DEEP.podStatusFilter || 'all';
+
+    return items.filter(it => {
+      if (tab === 'current' && currTitle) {
+        const v = String(it.vlog || '').toLowerCase();
+        if (v.indexOf(currTitle) === -1 && currTitle.indexOf(v) === -1) return false;
+      }
+      if (stFilter === 'done' && !it.done) return false;
+      if (stFilter === 'pending' && it.done) return false;
+      if (q) {
+        const hay = (it.part + ' ' + it.vlog + ' ' + it.notes).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function getSelectedPodcast() {
+    const items = DEEP.podItems || [];
+    return items.find(i => i.row === DEEP.podSelectedRow) || items[0] || null;
+  }
+
+  function renderPodcastView() {
+    if (DEEP.activeView !== 'podcast') return;
+    const items = DEEP.podItems || [];
+    const totalCount = items.length;
+    const doneCount = items.filter(i => i.done).length;
+    const totalMin = items.reduce((acc, i) => acc + (Number(i.accMin) || 0), 0);
+    const totalHours = (totalMin / 60).toFixed(1);
+
+    if (!totalCount) {
+      renderShell(
+        '🎧 Podcast & Acervo',
+        '<div class="esl-dict-card" style="text-align:center;padding:28px;">' +
+          '<div style="font-size:34px;margin-bottom:8px;">🎙️</div>' +
+          '<div style="font-size:17px;font-weight:900;margin-bottom:6px;">Seu acervo de podcasts está pronto!</div>' +
+          '<div style="font-size:13.5px;color:var(--esl-muted);line-height:1.5;margin-bottom:16px;">' +
+            'Abra a aba <b>3_Lado_B_Midia</b> na planilha de exercícios de inglês, preencha <b>Parte (Col. B)</b>, <b>Vlog/Tema (Col. C)</b> e cole o link MP3 do Google Drive na <b>Coluna E</b>.' +
+          '</div>' +
+          '<button class="esl-cinema-btn active" onclick="ESL_DEEP.podReload()">🔄 Atualizar Acervo</button>' +
+        '</div>',
+        true
+      );
+      return;
+    }
+
+    const sel = getSelectedPodcast();
+    const speedLabel = DEEP.podSpeeds[DEEP.podSpeedIdx] + 'x';
+    const isPlaying = Boolean(DEEP.podAudio && !DEEP.podAudio.paused && DEEP.podLoadedRow === (sel && sel.row));
+    const currSec = (DEEP.podAudio && DEEP.podLoadedRow === (sel && sel.row)) ? (DEEP.podAudio.currentTime || 0) : 0;
+    const durSec = (DEEP.podAudio && DEEP.podLoadedRow === (sel && sel.row) && isFinite(DEEP.podAudio.duration))
+      ? DEEP.podAudio.duration
+      : ((sel && sel.durationMin) ? sel.durationMin * 60 : 0);
+
+    const kpisHtml =
+      '<div class="esl-pod-kpis">' +
+        '<div class="esl-pod-kpi"><div class="esl-pod-kpi-lbl">🎙️ Acervo</div><div class="esl-pod-kpi-val">' + totalCount + ' eps</div></div>' +
+        '<div class="esl-pod-kpi"><div class="esl-pod-kpi-lbl">✅ Concluídos</div><div class="esl-pod-kpi-val">' + doneCount + ' / ' + totalCount + '</div></div>' +
+        '<div class="esl-pod-kpi"><div class="esl-pod-kpi-lbl">⏱️ Exposição</div><div class="esl-pod-kpi-val">' + totalMin.toFixed(1) + 'm <small style="font-size:12px;color:var(--esl-muted);">(' + totalHours + 'h)</small></div></div>' +
+      '</div>';
+
+    const playerHtml = sel
+      ? '<div class="esl-pod-player">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">' +
+            '<div>' +
+              '<span class="esl-kpi-pill">' + escHtml(sel.part) + '</span> ' +
+              (sel.done ? '<span class="esl-kpi-pill is-green">✓ Concluído</span>' : '<span class="esl-kpi-pill is-amber">Pendente</span>') +
+              '<div style="font-size:16px;font-weight:900;margin-top:6px;">' + escHtml(sel.vlog) + '</div>' +
+              '<div style="font-size:12px;color:var(--esl-muted);margin-top:2px;">' +
+                'Acumulado: <b>' + sel.accMin + ' min</b> • Escutas: <b>' + sel.listens + '×</b>' +
+                (sel.lastListen ? (' • Última: ' + escHtml(sel.lastListen)) : '') +
+              '</div>' +
+            '</div>' +
+            '<a href="https://drive.google.com/file/d/' + escAttr(sel.driveId) + '/view" target="_blank" rel="noopener noreferrer" class="esl-nav-btn" style="text-decoration:none;white-space:nowrap;">🔗 Drive</a>' +
+          '</div>' +
+          '<input type="range" id="eslPodRange" class="esl-pod-seek" min="0" max="' + Math.max(1, Math.floor(durSec || 100)) + '" value="' + Math.floor(currSec) + '" oninput="ESL_DEEP.podSeek(this.value)" />' +
+          '<div class="esl-pod-times"><span id="eslPodCurr">' + fmtPodTime(currSec) + '</span><span id="eslPodDur">' + (durSec ? fmtPodTime(durSec) : '--:--') + '</span></div>' +
+          '<div class="esl-cinema-btn-row" style="margin-bottom:10px;">' +
+            '<button class="esl-cinema-btn" onclick="ESL_DEEP.podJump(-10)">⏪ -10s</button>' +
+            '<button class="esl-cinema-btn active" id="eslPodPlayBtn" onclick="ESL_DEEP.podTogglePlay()">' + (isPlaying ? '⏸ Pausar' : '▶ Ouvir MP3') + '</button>' +
+            '<button class="esl-cinema-btn" onclick="ESL_DEEP.podJump(10)">+10s ⏩</button>' +
+            '<button class="esl-cinema-btn" id="eslPodSpdBtn" onclick="ESL_DEEP.podCycleSpeed()">' + speedLabel + '</button>' +
+            '<button class="esl-cinema-btn' + (DEEP.podLoop ? ' active' : '') + '" id="eslPodLoopBtn" onclick="ESL_DEEP.podToggleLoop()">🔁</button>' +
+          '</div>' +
+          '<button class="esl-cinema-btn active" id="eslPodDoneBtn" style="width:100%;background:var(--esl-success,#10b981);border-color:var(--esl-success,#10b981);color:#fff;" onclick="ESL_DEEP.podComplete()">' +
+            (sel.done ? '➕ Registrar +1 Escuta & Tempo' : '✅ Marcar Completo & Registrar Tempo') +
+          '</button>' +
+        '</div>'
+      : '';
+
+    const tabsHtml =
+      '<div class="esl-subtabs">' +
+        '<button class="esl-subtab-btn' + (DEEP.podTab === 'current' ? ' active' : '') + '" onclick="ESL_DEEP.podSetTab(\'current\')">🎬 Vlog Atual</button>' +
+        '<button class="esl-subtab-btn' + (DEEP.podTab === 'all' ? ' active' : '') + '" onclick="ESL_DEEP.podSetTab(\'all\')">📚 Todo o Acervo (' + totalCount + ')</button>' +
+      '</div>';
+
+    const filtersHtml =
+      '<div class="esl-pod-filters">' +
+        '<button class="esl-nav-btn' + (DEEP.podStatusFilter === 'all' ? ' active' : '') + '" onclick="ESL_DEEP.podSetFilter(\'all\')">Todos</button>' +
+        '<button class="esl-nav-btn' + (DEEP.podStatusFilter === 'pending' ? ' active' : '') + '" onclick="ESL_DEEP.podSetFilter(\'pending\')">Pendentes</button>' +
+        '<button class="esl-nav-btn' + (DEEP.podStatusFilter === 'done' ? ' active' : '') + '" onclick="ESL_DEEP.podSetFilter(\'done\')">Concluídos</button>' +
+        '<input class="esl-pod-search" type="search" placeholder="Buscar parte ou tema..." value="' + escAttr(DEEP.podSearch || '') + '" oninput="ESL_DEEP.podSetSearch(this.value)" />' +
+        '<button class="esl-nav-btn" title="Atualizar lista" onclick="ESL_DEEP.podReload()">🔄</button>' +
+      '</div>';
+
+    const list = getFilteredPodcasts();
+    const listHtml = list.length
+      ? list.map(it =>
+          '<div class="esl-pod-item' + (sel && it.row === sel.row ? ' is-selected' : '') + (it.done ? ' is-done' : '') + '" onclick="ESL_DEEP.podSelect(' + it.row + ')">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-size:14px;font-weight:800;">' + escHtml(it.part) + ' • ' + escHtml(it.vlog) + '</div>' +
+              '<div style="font-size:12px;color:var(--esl-muted);margin-top:2px;">' +
+                (it.durationMin ? (it.durationMin + 'm • ') : '') +
+                'Acumulado: ' + it.accMin + 'm • ' + it.listens + '×' +
+              '</div>' +
+            '</div>' +
+            '<span class="esl-kpi-pill' + (it.done ? ' is-green' : '') + '">' + (it.done ? '✓' : '▶') + '</span>' +
+          '</div>'
+        ).join('')
+      : '<div class="esl-dict-card" style="text-align:center;color:var(--esl-muted);">Nenhum episódio neste filtro.</div>';
+
+    renderShell('🎧 Podcast & Acervo', kpisHtml + playerHtml + tabsHtml + filtersHtml + listHtml, true);
   }
 
   function stopPodcast() {
     DEEP.podPlaying = false;
-    clearTimeout(DEEP.podTimer);
-    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    clearInterval(DEEP.podTicker);
+    if (DEEP.podAudio) {
+      try { DEEP.podAudio.pause(); } catch (e) {}
+    }
     const btn = document.getElementById('eslPodPlayBtn');
-    if (btn) btn.textContent = '▶ Ouvir Sequência';
+    if (btn) btn.textContent = '▶ Ouvir MP3';
   }
 
-  function togglePodcast() {
-    if (DEEP.podPlaying) { stopPodcast(); return; }
-    playPodcastFrom(DEEP.podIdx);
-  }
-
-  function playPodcastFrom(idx) {
-    const l = app().currentLesson();
-    if (!l || !l.phrases.length) return;
-    stopPodcast();
-    app().startSessionRec(false);
-    DEEP.podPlaying = true;
-    DEEP.podIdx = idx;
-    const btn = document.getElementById('eslPodPlayBtn');
-    if (btn) btn.textContent = '⏸ Pausar';
-    speakPodcastStep();
-  }
-
-  function speakPodcastStep() {
-    if (!DEEP.podPlaying) return;
-    const l = app().currentLesson();
-    if (!l || DEEP.podIdx >= l.phrases.length) {
-      const prog = loadProgress();
-      prog.podcast = 100;
-      saveProgress(prog);
+  function podSelect(row) {
+    if (DEEP.podSelectedRow !== row) {
       stopPodcast();
-      app().showToast('🎧 Áudio da parte ' + l.code + ' concluído!');
+      DEEP.podSelectedRow = row;
+      DEEP.podSessionSec = 0;
+    }
+    renderPodcastView();
+  }
+
+  function podSetTab(tab) {
+    DEEP.podTab = tab;
+    renderPodcastView();
+  }
+
+  function podSetFilter(f) {
+    DEEP.podStatusFilter = f;
+    renderPodcastView();
+  }
+
+  function podSetSearch(val) {
+    DEEP.podSearch = val;
+    renderPodcastView();
+  }
+
+  function startPodUiTicker() {
+    clearInterval(DEEP.podTicker);
+    DEEP.podTicker = setInterval(() => {
+      const a = DEEP.podAudio;
+      if (!a || a.paused || DEEP.activeView !== 'podcast') return;
+      DEEP.podSessionSec = (DEEP.podSessionSec || 0) + 0.5;
+      const rng = document.getElementById('eslPodRange');
+      const cur = document.getElementById('eslPodCurr');
+      const dur = document.getElementById('eslPodDur');
+      if (isFinite(a.duration) && a.duration > 0) {
+        if (rng) { rng.max = Math.floor(a.duration); rng.value = Math.floor(a.currentTime); }
+        if (dur) dur.textContent = fmtPodTime(a.duration);
+      }
+      if (cur) cur.textContent = fmtPodTime(a.currentTime);
+    }, 500);
+  }
+
+  function bindAndPlayAudio(srcUrl, sel) {
+    if (!DEEP.podAudio) DEEP.podAudio = new Audio();
+    const a = DEEP.podAudio;
+    a.src = srcUrl;
+    a.playbackRate = DEEP.podSpeeds[DEEP.podSpeedIdx];
+    a.loop = Boolean(DEEP.podLoop);
+    DEEP.podLoadedRow = sel.row;
+    DEEP.podStartTimeStr = new Date().toTimeString().slice(0, 5);
+
+    a.onended = () => {
+      if (DEEP.podLoop) return;
+      stopPodcast();
+      app().showToast('🎧 Episódio finalizado! Clique em ✅ Marcar Completo para registrar o tempo.');
+    };
+    a.onerror = () => {
+      stopPodcast();
+      app().showToast('⚠️ Não foi possível reproduzir aqui. Use o botão 🔗 Drive.');
+    };
+
+    a.play().then(() => {
+      DEEP.podPlaying = true;
+      const btn = document.getElementById('eslPodPlayBtn');
+      if (btn) btn.textContent = '⏸ Pausar';
+      startPodUiTicker();
+    }).catch(() => {
+      app().showToast('Toque novamente em ▶ Ouvir MP3 para iniciar o áudio.');
+    });
+  }
+
+  function podTogglePlay() {
+    const sel = getSelectedPodcast();
+    if (!sel || !sel.driveId) {
+      app().showToast('Nenhum link MP3 do Drive cadastrado nesta linha.');
       return;
     }
-    const lines = document.querySelectorAll('[id^="eslPodLine_"]');
-    lines.forEach((el, i) => {
-      el.classList.toggle('active', i === DEEP.podIdx);
-      if (i === DEEP.podIdx) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
 
-    const p = l.phrases[DEEP.podIdx];
-    const u = new SpeechSynthesisUtterance(p.en);
-    u.lang = 'en-US';
-    u.rate = 0.96;
-    u.onend = () => {
-      if (!DEEP.podPlaying) return;
-      DEEP.podIdx++;
-      DEEP.podTimer = setTimeout(speakPodcastStep, 700);
-    };
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+    if (DEEP.podAudio && DEEP.podLoadedRow === sel.row) {
+      if (!DEEP.podAudio.paused) {
+        stopPodcast();
+      } else {
+        DEEP.podAudio.playbackRate = DEEP.podSpeeds[DEEP.podSpeedIdx];
+        DEEP.podAudio.loop = Boolean(DEEP.podLoop);
+        DEEP.podAudio.play().then(() => {
+          DEEP.podPlaying = true;
+          const btn = document.getElementById('eslPodPlayBtn');
+          if (btn) btn.textContent = '⏸ Pausar';
+          startPodUiTicker();
+        });
+      }
+      return;
+    }
+
+    if (DEEP.podAudioCache[sel.driveId]) {
+      bindAndPlayAudio(DEEP.podAudioCache[sel.driveId], sel);
+      return;
+    }
+
+    const btn = document.getElementById('eslPodPlayBtn');
+    if (btn) btn.textContent = '⏳ Baixando MP3...';
+    app().showToast('⏳ Carregando MP3 do Google Drive...');
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.ok) {
+          if (btn) btn.textContent = '▶ Ouvir MP3';
+          app().showToast('Erro ao carregar MP3.');
+          return;
+        }
+        const srcUrl = res.mode === 'base64'
+          ? base64ToBlobUrl(res.base64, res.mime)
+          : res.streamUrl;
+        DEEP.podAudioCache[sel.driveId] = srcUrl;
+        bindAndPlayAudio(srcUrl, sel);
+      })
+      .withFailureHandler(err => {
+        if (btn) btn.textContent = '▶ Ouvir MP3';
+        app().showToast('Erro Drive MP3: ' + err.message);
+      })
+      .esl_getPodcastAudio(sel.driveId);
+  }
+
+  function podJump(delta) {
+    if (!DEEP.podAudio || DEEP.podLoadedRow !== DEEP.podSelectedRow) return;
+    const dur = isFinite(DEEP.podAudio.duration) ? DEEP.podAudio.duration : 99999;
+    DEEP.podAudio.currentTime = Math.max(0, Math.min(dur, (DEEP.podAudio.currentTime || 0) + delta));
+  }
+
+  function podSeek(val) {
+    if (!DEEP.podAudio || DEEP.podLoadedRow !== DEEP.podSelectedRow) return;
+    DEEP.podAudio.currentTime = Number(val) || 0;
+  }
+
+  function podCycleSpeed() {
+    DEEP.podSpeedIdx = (DEEP.podSpeedIdx + 1) % DEEP.podSpeeds.length;
+    const spd = DEEP.podSpeeds[DEEP.podSpeedIdx];
+    const btn = document.getElementById('eslPodSpdBtn');
+    if (btn) btn.textContent = spd + 'x';
+    if (DEEP.podAudio) DEEP.podAudio.playbackRate = spd;
+  }
+
+  function podToggleLoop() {
+    DEEP.podLoop = !DEEP.podLoop;
+    const btn = document.getElementById('eslPodLoopBtn');
+    if (btn) btn.classList.toggle('active', DEEP.podLoop);
+    if (DEEP.podAudio) DEEP.podAudio.loop = DEEP.podLoop;
+  }
+
+  function podComplete() {
+    const sel = getSelectedPodcast();
+    if (!sel) return;
+
+    const btn = document.getElementById('eslPodDoneBtn');
+    if (btn) btn.textContent = '⏳ Registrando tempo...';
+
+    const durFromAudio = (DEEP.podAudio && DEEP.podLoadedRow === sel.row && isFinite(DEEP.podAudio.duration))
+      ? Number((DEEP.podAudio.duration / 60).toFixed(1))
+      : 0;
+    const listenedMin = Number(((DEEP.podSessionSec || 0) / 60).toFixed(1));
+    const minutesToLog = listenedMin >= 1 ? listenedMin : (durFromAudio || sel.durationMin || 5);
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.ok) {
+          app().showToast('Erro ao registrar podcast.');
+          renderPodcastView();
+          return;
+        }
+        sel.done = true;
+        sel.listens = res.listens;
+        sel.accMin = res.accMin;
+        sel.lastListen = res.lastListen;
+        DEEP.podSessionSec = 0;
+
+        const prog = loadProgress();
+        prog.podcast = 100;
+        saveProgress(prog);
+        launchConfetti();
+        app().showToast('✅ +' + res.loggedMin + ' min salvos em 3_Lado_B_Midia (Col. J) e Telemetria!');
+        renderPodcastView();
+      })
+      .withFailureHandler(err => {
+        app().showToast('Erro ao salvar conclusão: ' + err.message);
+        renderPodcastView();
+      })
+      .esl_completePodcast({
+        row: sel.row,
+        part: sel.part,
+        vlog: sel.vlog,
+        minutes: minutesToLog,
+        durationMin: durFromAudio,
+        startTimeStr: DEEP.podStartTimeStr || new Date().toTimeString().slice(0, 5)
+      });
   }
 
   /* ==========================================================================
@@ -1874,9 +2233,18 @@
     openHighlightActions,
     closeHiPopover,
     openPodcast,
-    togglePodcast,
     stopPodcast,
-    playPodcastFrom,
+    podReload,
+    podSelect,
+    podSetTab,
+    podSetFilter,
+    podSetSearch,
+    podTogglePlay,
+    podJump,
+    podSeek,
+    podCycleSpeed,
+    podToggleLoop,
+    podComplete,
     openExercisesHub,
     openExercisePill,
     readSelect,
@@ -1900,4 +2268,4 @@
     archiveCurrentVideo
   };
 })();
-// === FIM DO COCKPIT_MODULOS.JS V8.9 ===
+// === FIM DO COCKPIT_MODULOS.JS V9.0 ===
