@@ -1,8 +1,9 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V8.8 ROTATIVO (cockpit_modulos.js)
- * Painel Deep 2x3 + Cinema Travado (Holofote Sync Blindado + Highlights Azuis)
- * + 14 Pílulas (10q, ≥85%, Pílula 7 sempre livre) + Ditado + SRS Geral + Boletim
+ * COCKPIT DE INGLÊS (ESL) — V8.9 ROTATIVO (cockpit_modulos.js)
+ * Painel Deep 2x3 + Cinema Travado (Holofote Sync Blindado + Highlights + YouGlish)
+ * + 14 Pílulas (10q, ≥85%, Pílula 7 Deep + Fila 10q/Tópico + YouTube Curado)
+ * + Ditado + SRS Geral + Boletim
  * ==============================================================================
  */
 
@@ -57,7 +58,7 @@
     { id: 'b4',  num: 4,  name: 'Tradução Ativa',            sub: 'PT → EN natural (10q)' },
     { id: 'b5',  num: 5,  name: 'Sinônimos & Nuances',       sub: 'Escolha contextual (10q)' },
     { id: 'b6',  num: 6,  name: 'Leitura Expandida',         sub: 'EN/PT + Holofote duplo' },
-    { id: 'b7',  num: 7,  name: 'Gramática & Raio-X',        sub: 'Explicação + Praticar (10q)' },
+    { id: 'b7',  num: 7,  name: 'Gramática & Raio-X',        sub: 'Aprofundamento + 10q/tópico' },
     { id: 'b8',  num: 8,  name: 'Padrões & Looping',         sub: 'Estruturas úteis (10q)' },
     { id: 'b9',  num: 9,  name: 'Desafio Interativo',        sub: 'Mix de mecânicas (10q)' },
     { id: 'b10', num: 10, name: 'Revisão Relâmpago',         sub: 'Termos essenciais (10q)' },
@@ -86,8 +87,16 @@
     return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
+  function buildYouglishUrl(term) {
+    const clean = String(term || '')
+      .replace(/[.,!?;:"()[\]{}]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return 'https://youglish.com/pronounce/' + encodeURIComponent(clean) + '/english';
+  }
+
   /* ==========================================================================
-   * 1. PROGRESSO LOCAL POR PARTE (ANÉIS CIRCULARES + TRAVA ≥ 85%)
+   * 1. PROGRESSO LOCAL POR PARTE (ANÉIS CIRCULARES + TRAVA ≥ 85% + FILA B7)
    * ========================================================================== */
 
   function getPartKey() {
@@ -99,9 +108,12 @@
 
   function loadProgress() {
     try {
-      return JSON.parse(localStorage.getItem(getPartKey()) || '{"pills":{},"cinema":0,"podcast":0}');
+      const p = JSON.parse(localStorage.getItem(getPartKey()) || '{"pills":{},"cinema":0,"podcast":0,"b7Topics":{}}');
+      if (!p.pills) p.pills = {};
+      if (!p.b7Topics) p.b7Topics = {};
+      return p;
     } catch (e) {
-      return { pills: {}, cinema: 0, podcast: 0 };
+      return { pills: {}, cinema: 0, podcast: 0, b7Topics: {} };
     }
   }
 
@@ -113,6 +125,23 @@
     const prog = loadProgress();
     const prev = Number(prog.pills[modId] || 0);
     prog.pills[modId] = Math.max(prev, Math.round(pct));
+    saveProgress(prog);
+  }
+
+  function getTopicKey(topic, idx) {
+    if (topic && topic.key) return String(topic.key).trim();
+    return 'topic_' + idx;
+  }
+
+  function markB7TopicScore(topicKey, pct, totalTopics) {
+    const prog = loadProgress();
+    const prev = Number(prog.b7Topics[topicKey] || 0);
+    prog.b7Topics[topicKey] = Math.max(prev, Math.round(pct));
+    if (totalTopics > 0) {
+      const doneCount = Object.keys(prog.b7Topics).filter(k => Number(prog.b7Topics[k] || 0) >= 85).length;
+      const overall = Math.round((Math.min(doneCount, totalTopics) / totalTopics) * 100);
+      prog.pills.b7 = Math.max(Number(prog.pills.b7 || 0), overall);
+    }
     saveProgress(prog);
   }
 
@@ -149,6 +178,7 @@
   function stopAllMedia() {
     stopCinema();
     stopPodcast();
+    closeHiPopover();
     if (app() && app().stopTutorSpeech) app().stopTutorSpeech();
   }
 
@@ -206,12 +236,12 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openCinema()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎬</span>' + renderRingHtml(prog.cinema || 0) + '</div>' +
-          '<div><div class="esl-deep-title">Cinema Contínuo</div><div class="esl-deep-sub">Vídeo travado + Holofote + Eco + Expressões Azuis</div></div>' +
+          '<div><div class="esl-deep-title">Cinema Contínuo</div><div class="esl-deep-sub">Vídeo travado + Holofote + Eco + YouGlish</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openExercisesHub()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">📝</span>' + renderRingHtml(exPct) + '</div>' +
-          '<div><div class="esl-deep-title">Exercícios (14 Pílulas)</div><div class="esl-deep-sub">10q por pílula • Phrasals, Collocations, Idioms e Ditado</div></div>' +
+          '<div><div class="esl-deep-title">Exercícios (14 Pílulas)</div><div class="esl-deep-sub">10q por pílula • Gramática Deep, Phrasals e Ditado</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openSrsGeral()">' +
@@ -234,7 +264,7 @@
   }
 
   /* ==========================================================================
-   * 4. MODO CINEMA CONTÍNUO (HOLOFOTE SYNC BLINDADO + HIGHLIGHTS AZUIS)
+   * 4. MODO CINEMA CONTÍNUO (HOLOFOTE SYNC + HIGHLIGHTS AZUIS + YOUGLISH)
    * ========================================================================== */
 
   function formatEnWithHighlights(text, idx, highlights) {
@@ -252,8 +282,8 @@
       html = html.replace(re, function (m) {
         return (
           '<span class="esl-hi-term' + (saved ? ' is-saved' : '') + '" ' +
-            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para salvar no SRS)') + '" ' +
-            'onclick="event.stopPropagation();ESL_DEEP.mineHighlightTerm(this, ' + idx + ', \'' + escAttr(termClean) + '\', \'' + escAttr(h.pt || '') + '\')">' +
+            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para SRS ou YouGlish)') + '" ' +
+            'onclick="event.stopPropagation();ESL_DEEP.openHighlightActions(' + idx + ', \'' + escAttr(termClean) + '\', \'' + escAttr(h.type || 'Expressão') + '\', \'' + escAttr(h.pt || '') + '\')">' +
             m + (saved ? ' ✓' : '') +
           '</span>'
         );
@@ -261,6 +291,42 @@
     });
 
     return html;
+  }
+
+  function closeHiPopover() {
+    const old = document.getElementById('eslHiPopover');
+    if (old) old.remove();
+  }
+
+  function openHighlightActions(idx, term, type, ptShort) {
+    closeHiPopover();
+    const saved = Boolean(DEEP.cinemaSavedTerms[String(term).toLowerCase()]);
+    const ygUrl = buildYouglishUrl(term);
+
+    const wrap = document.createElement('div');
+    wrap.id = 'eslHiPopover';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:18px;';
+    wrap.onclick = function (e) { if (e.target === wrap) closeHiPopover(); };
+
+    wrap.innerHTML =
+      '<div class="esl-dict-card" style="width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.35);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+          '<span class="esl-kpi-pill">' + escHtml(type || 'Expressão') + '</span>' +
+          '<button class="esl-nav-btn" onclick="ESL_DEEP.closeHiPopover()">✕</button>' +
+        '</div>' +
+        '<div style="font-size:19px;font-weight:900;color:var(--esl-primary);margin-bottom:4px;">' + escHtml(term) + '</div>' +
+        (ptShort ? '<div style="font-size:14px;color:var(--esl-muted);margin-bottom:14px;">🇧🇷 ' + escHtml(ptShort) + '</div>' : '<div style="margin-bottom:12px;"></div>') +
+        '<div style="display:flex;flex-direction:column;gap:8px;">' +
+          '<button class="esl-cinema-btn active" style="width:100%;" onclick="ESL_DEEP.mineHighlightTerm(null, ' + idx + ', \'' + escAttr(term) + '\', \'' + escAttr(ptShort || '') + '\');ESL_DEEP.closeHiPopover();">' +
+            (saved ? '✅ Já salvo no SRS (Salvar novamente)' : '➕ Salvar no 9_SRS_Geral_Acumulado') +
+          '</button>' +
+          '<a href="' + escAttr(ygUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-cinema-btn" style="width:100%;text-align:center;text-decoration:none;display:block;box-sizing:border-box;" onclick="ESL_DEEP.closeHiPopover();">' +
+            '🔊 Ouvir Nativos no YouGlish ↗' +
+          '</a>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
   }
 
   function renderCinemaSubsHtml(l) {
@@ -318,6 +384,12 @@
     if (el) {
       el.classList.add('is-saved');
       if (el.textContent.indexOf('✓') === -1) el.textContent = el.textContent + ' ✓';
+    } else if (DEEP.activeView === 'cinema') {
+      const box = document.getElementById('eslCinemaSubs');
+      if (box) {
+        box.innerHTML = renderCinemaSubsHtml(l);
+        highlightCinemaLine(DEEP.cinemaActiveIdx, false);
+      }
     }
 
     const ptFinal = ptShort ? (ptShort + (p.pt ? ' • ' + p.pt : '')) : (p.pt || '');
@@ -937,45 +1009,207 @@
     openExercisesHub();
   }
 
-  /* --- PÍLULA 7: GRAMÁTICA & RAIO-X + FILTRO PRATICAR --- */
+  /* --- PÍLULA 7: GRAMÁTICA & RAIO-X (CARDS CLICÁVEIS + APROFUNDAMENTO + FILA 10Q) --- */
+
+  function getNextPendingGrammarIdx(topics) {
+    const prog = loadProgress();
+    for (let i = 0; i < topics.length; i++) {
+      const k = getTopicKey(topics[i], i);
+      if (Number(prog.b7Topics[k] || 0) < 85) return i;
+    }
+    return 0;
+  }
+
   function renderGrammarModule(meta, data, tab) {
     const topics = (data && data.topics) || [];
-    const praticar = (data && data.praticar) || [];
+    const prog = loadProgress();
+    const doneCount = topics.filter((t, i) => Number(prog.b7Topics[getTopicKey(t, i)] || 0) >= 85).length;
 
     const tabsHtml =
-      '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
         '<button class="esl-nav-btn" onclick="ESL_DEEP.openExercisesHub()">← 14 Pílulas</button>' +
+        '<span style="font-size:12px;font-weight:800;color:var(--esl-primary);">Concluídos: ' + doneCount + '/' + topics.length + '</span>' +
       '</div>' +
       '<div class="esl-subtabs">' +
         '<button class="esl-subtab-btn' + (tab === 'explain' ? ' active' : '') + '" onclick="ESL_DEEP.switchGrammarTab(\'explain\')">📖 Explicação (' + topics.length + ')</button>' +
-        '<button class="esl-subtab-btn' + (tab === 'praticar' ? ' active' : '') + '" onclick="ESL_DEEP.switchGrammarTab(\'praticar\')">🎯 Praticar (' + praticar.length + ')</button>' +
+        '<button class="esl-subtab-btn' + (tab === 'praticar' ? ' active' : '') + '" onclick="ESL_DEEP.switchGrammarTab(\'praticar\')">🎯 Praticar (10q)</button>' +
       '</div>';
 
     DEEP._grammarData = data;
     DEEP._grammarMeta = meta;
+    DEEP._grammarTabsHtml = tabsHtml;
 
     if (tab === 'praticar') {
-      const qs = praticar.map(q => ({
-        prompt: q.question,
-        options: q.options || [],
-        answerIndex: q.answerIndex || 0,
-        explanation: q.tip || ''
-      }));
-      renderStandardQuiz(meta, qs, 'b7', tabsHtml);
+      if (!topics.length) {
+        const fallbackQs = ((data && data.praticar) || []).map(q => ({
+          prompt: q.question,
+          options: q.options || [],
+          answerIndex: q.answerIndex || 0,
+          explanation: q.tip || ''
+        }));
+        renderStandardQuiz(meta, fallbackQs, 'b7', tabsHtml);
+        return;
+      }
+      const nextIdx = getNextPendingGrammarIdx(topics);
+      openGrammarTopicPractice(nextIdx);
       return;
     }
 
-    const cards = topics.map(t =>
-      '<div class="esl-dict-card" style="margin-bottom:10px;">' +
-        '<div style="font-size:15px;font-weight:800;color:var(--esl-primary);margin-bottom:6px;">' + escHtml(t.title) + '</div>' +
-        '<div style="font-size:13.5px;line-height:1.5;margin-bottom:8px;">' + escHtml(t.explanation) + '</div>' +
-        '<div style="padding:8px 10px;border-radius:8px;background:var(--esl-card-soft);font-size:13px;">' +
-          '<b>🇺🇸</b> ' + escHtml(t.exampleEn) + '<br><span style="color:var(--esl-muted);">🇧🇷 ' + escHtml(t.examplePt) + '</span>' +
-        '</div>' +
-      '</div>'
-    ).join('');
+    const cards = topics.map((t, idx) => {
+      const tKey = getTopicKey(t, idx);
+      const score = Number(prog.b7Topics[tKey] || 0);
+      const isDone = score >= 85;
+      const badgeHtml = isDone
+        ? '<span class="esl-kpi-pill is-green">✓ ' + score + '%</span>'
+        : '<span class="esl-kpi-pill">Tópico ' + (idx + 1) + ' • Abrir ▶</span>';
+
+      const ytBtn = t.videoUrl
+        ? '<a href="' + escAttr(t.videoUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-nav-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:8px;" onclick="event.stopPropagation();">' +
+            '▶ Aula no YouTube' + (t.videoCanal ? ' (' + escHtml(t.videoCanal) + ')' : '') + ' ↗' +
+          '</a>'
+        : '';
+
+      return (
+        '<div class="esl-dict-card" style="margin-bottom:10px;cursor:pointer;' + (isDone ? 'border-color:var(--esl-success);' : '') + '" onclick="ESL_DEEP.openGrammarDeepDive(' + idx + ')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<div style="font-size:15px;font-weight:800;color:var(--esl-primary);">' + (idx + 1) + '. ' + escHtml(t.title) + '</div>' +
+            badgeHtml +
+          '</div>' +
+          '<div style="font-size:13.5px;line-height:1.5;margin-bottom:8px;">' + escHtml(t.explanation) + '</div>' +
+          '<div style="padding:8px 10px;border-radius:8px;background:var(--esl-card-soft);font-size:13px;">' +
+            '<b>🇺🇸</b> ' + escHtml(t.exampleEn) + '<br><span style="color:var(--esl-muted);">🇧🇷 ' + escHtml(t.examplePt) + '</span>' +
+          '</div>' +
+          ytBtn +
+        '</div>'
+      );
+    }).join('');
 
     renderShell('7 · Gramática & Raio-X', tabsHtml + cards, true);
+  }
+
+  function openGrammarDeepDive(idx) {
+    const data = DEEP._grammarData;
+    const topics = (data && data.topics) || [];
+    const t = topics[idx];
+    if (!t) return;
+
+    const prog = loadProgress();
+    const tKey = getTopicKey(t, idx);
+    const score = Number(prog.b7Topics[tKey] || 0);
+    const isDone = score >= 85;
+    const extras = Array.isArray(t.extraExamples) ? t.extraExamples : [];
+
+    const extrasHtml = extras.length
+      ? '<div style="margin-top:14px;">' +
+          '<div style="font-size:12.5px;font-weight:800;color:var(--esl-primary);margin-bottom:6px;">💡 MAIS EXEMPLOS NATIVOS (EN-US)</div>' +
+          extras.map(ex =>
+            '<div style="padding:9px 11px;border-radius:8px;background:var(--esl-card-soft);font-size:13.5px;margin-bottom:6px;">' +
+              '<b>🇺🇸</b> ' + escHtml(ex.en) + '<br><span style="color:var(--esl-muted);">🇧🇷 ' + escHtml(ex.pt) + '</span>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      : '';
+
+    const ytBtn = t.videoUrl
+      ? '<a href="' + escAttr(t.videoUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-cinema-btn" style="width:100%;text-align:center;text-decoration:none;display:block;box-sizing:border-box;margin-bottom:8px;">' +
+          '▶ Assistir Aula no YouTube' + (t.videoCanal ? ' — ' + escHtml(t.videoCanal) : '') + ' ↗' +
+        '</a>'
+      : '';
+
+    const html =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<button class="esl-nav-btn" onclick="ESL_DEEP.switchGrammarTab(\'explain\')">← Voltar aos Tópicos</button>' +
+        (isDone ? '<span class="esl-kpi-pill is-green">✓ Concluído (' + score + '%)</span>' : '<span class="esl-kpi-pill">Tópico ' + (idx + 1) + '/' + topics.length + '</span>') +
+      '</div>' +
+      '<div class="esl-dict-card">' +
+        '<div style="font-size:18px;font-weight:900;color:var(--esl-primary);margin-bottom:10px;">' + escHtml(t.title) + '</div>' +
+        '<div style="font-size:14.5px;line-height:1.65;white-space:pre-line;margin-bottom:14px;">' + escHtml(t.deepDive || t.explanation) + '</div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:var(--esl-card-soft);border-left:3px solid var(--esl-primary);font-size:13.5px;">' +
+          '<div style="font-size:11.5px;font-weight:800;color:var(--esl-primary);margin-bottom:4px;">🎬 EXEMPLO DO VLOG</div>' +
+          '<b>🇺🇸</b> ' + escHtml(t.exampleEn) + '<br><span style="color:var(--esl-muted);">🇧🇷 ' + escHtml(t.examplePt) + '</span>' +
+        '</div>' +
+        extrasHtml +
+        '<div style="margin-top:16px;">' +
+          ytBtn +
+          '<button class="esl-cinema-btn active" style="width:100%;" onclick="ESL_DEEP.openGrammarTopicPractice(' + idx + ')">🎯 Praticar 10 Exercícios deste Tópico</button>' +
+        '</div>' +
+      '</div>';
+
+    renderShell('7 · Aprofundamento', html, true);
+  }
+
+  function openGrammarTopicPractice(idx, forceRefresh) {
+    const l = app().currentLesson();
+    const data = DEEP._grammarData;
+    const topics = (data && data.topics) || [];
+    const t = topics[idx];
+    if (!l || !t) return;
+
+    const tKey = getTopicKey(t, idx);
+    const cacheKey = l.code + '_b7_prac_' + tKey;
+
+    const headerHtml =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+        '<button class="esl-nav-btn" onclick="ESL_DEEP.switchGrammarTab(\'explain\')">← Tópicos</button>' +
+        '<span class="esl-kpi-pill">Foco ' + (idx + 1) + '/' + topics.length + ': ' + escHtml(t.title) + '</span>' +
+      '</div>';
+
+    function launchPractice(practiceData) {
+      const qs = ((practiceData && practiceData.questions) || []).map(q => ({
+        badge: t.title,
+        prompt: q.question || q.prompt,
+        options: q.options || [],
+        answerIndex: q.answerIndex || 0,
+        explanation: q.tip || q.explanation || ''
+      }));
+      renderStandardQuiz(DEEP._grammarMeta, qs, 'b7', headerHtml, {
+        b7TopicIdx: idx,
+        b7TopicKey: tKey,
+        b7TopicTitle: t.title,
+        b7TotalTopics: topics.length
+      });
+    }
+
+    if (!forceRefresh && DEEP.exCache[cacheKey]) {
+      launchPractice(DEEP.exCache[cacheKey]);
+      return;
+    }
+
+    renderShell(
+      '7 · Praticar (' + (idx + 1) + '/' + topics.length + ')',
+      headerHtml +
+      '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;">' +
+        '<div class="esl-loading-wrap" style="width:240px;">' +
+          '<span class="esl-loading-text">GERANDO 10 EXERCÍCIOS...</span>' +
+          '<div class="esl-loading-track"><div class="esl-loading-fill" style="width:65%;"></div></div>' +
+        '</div>' +
+        '<div style="font-size:13px;color:var(--esl-muted);text-align:center;">Foco exclusivo: <b>' + escHtml(t.title) + '</b></div>' +
+      '</div>',
+      true
+    );
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.ok || !res.data || !Array.isArray(res.data.questions)) {
+          app().showToast('Erro ao gerar prática do tópico.');
+          switchGrammarTab('explain');
+          return;
+        }
+        DEEP.exCache[cacheKey] = res.data;
+        launchPractice(res.data);
+      })
+      .withFailureHandler(err => {
+        app().showToast('Erro IA: ' + err.message);
+        switchGrammarTab('explain');
+      })
+      .esl_getGrammarTopicPractice({
+        partCode: l.code,
+        topicKey: tKey,
+        topicTitle: t.title,
+        explanation: t.explanation || '',
+        forceRefresh: Boolean(forceRefresh),
+        phrases: l.phrases.map(p => ({ en: p.en }))
+      });
   }
 
   function switchGrammarTab(tab) {
@@ -1169,8 +1403,8 @@
     }
   }
 
-  /* --- MOTOR PADRÃO DE QUIZ (PÍLULAS 1-5, 7-PRATICAR, 8-13, 14-LINKING) --- */
-  function renderStandardQuiz(meta, questions, scoreModId, extraTopHtml) {
+  /* --- MOTOR PADRÃO DE QUIZ (PÍLULAS 1-5, 7-TÓPICO, 8-13, 14-LINKING) --- */
+  function renderStandardQuiz(meta, questions, scoreModId, extraTopHtml, extraCtx) {
     DEEP.exQuizState = {
       meta: meta,
       modId: scoreModId,
@@ -1178,7 +1412,8 @@
       idx: 0,
       hits: 0,
       answered: false,
-      extraTopHtml: extraTopHtml || '<div style="margin-bottom:10px;"><button class="esl-nav-btn" onclick="ESL_DEEP.openExercisesHub()">← 14 Pílulas</button></div>'
+      extraTopHtml: extraTopHtml || '<div style="margin-bottom:10px;"><button class="esl-nav-btn" onclick="ESL_DEEP.openExercisesHub()">← 14 Pílulas</button></div>',
+      extraCtx: extraCtx || null
     };
     renderQuizStep();
   }
@@ -1189,10 +1424,40 @@
 
     if (st.idx >= st.questions.length) {
       const pct = st.questions.length ? Math.round((st.hits / st.questions.length) * 100) : 100;
-      markPillScore(st.modId, pct);
       const passed = pct >= 85;
       if (passed) launchConfetti();
 
+      // Fluxo especial da Pílula 7 (conclusão por tópico + fila automática)
+      if (st.extraCtx && st.extraCtx.b7TopicKey) {
+        markB7TopicScore(st.extraCtx.b7TopicKey, pct, st.extraCtx.b7TotalTopics);
+        const topics = (DEEP._grammarData && DEEP._grammarData.topics) || [];
+        const nextPending = getNextPendingGrammarIdx(topics);
+        const allDone = topics.every((t, i) => Number(loadProgress().b7Topics[getTopicKey(t, i)] || 0) >= 85);
+
+        renderShell(
+          '7 · Tópico Finalizado',
+          st.extraTopHtml +
+            '<div class="esl-dict-card" style="text-align:center;padding:26px;">' +
+              '<div style="font-size:34px;">' + (passed ? '🏆' : '🎯') + '</div>' +
+              '<div style="font-size:20px;font-weight:900;margin:8px 0;">' + pct + '% (' + st.hits + '/' + st.questions.length + ')</div>' +
+              '<div style="font-size:13px;color:var(--esl-muted);margin-bottom:16px;">' +
+                (passed
+                  ? (allDone ? 'Todos os tópicos de Gramática desta parte foram concluídos!' : 'Tópico "' + escHtml(st.extraCtx.b7TopicTitle) + '" concluído (✓)!')
+                  : 'Faça pelo menos 85% para marcar este tópico como concluído.') +
+              '</div>' +
+              '<div class="esl-cinema-btn-row">' +
+                '<button class="esl-cinema-btn" onclick="ESL_DEEP.retryQuiz()">🔄 Refazer</button>' +
+                (!allDone && passed
+                  ? '<button class="esl-cinema-btn active" onclick="ESL_DEEP.openGrammarDeepDive(' + nextPending + ')">Próximo Tópico ▶</button>'
+                  : '<button class="esl-cinema-btn active" onclick="ESL_DEEP.switchGrammarTab(\'explain\')">← Ver Tópicos</button>') +
+              '</div>' +
+            '</div>',
+          true
+        );
+        return;
+      }
+
+      markPillScore(st.modId, pct);
       renderShell(
         st.meta.num + ' · Resultado',
         st.extraTopHtml +
@@ -1410,7 +1675,6 @@
     const diarioPct = Math.min(100, Math.round(diarioAvg * 10));
     const acervoLen = (d.acervo && d.acervo.length) || 0;
 
-    // 1. Banner de Travessia B1 → C1
     const bannerHtml =
       '<div class="esl-bol-section">' +
         '<div class="esl-bol-banner-head">' +
@@ -1426,7 +1690,6 @@
         '</div>' +
       '</div>';
 
-    // 2. Grid 6 KPIs com barrinhas
     const kpisHtml =
       '<div class="esl-boletim-kpis">' +
         '<div class="esl-kpi-box">' +
@@ -1472,7 +1735,6 @@
         '</div>' +
       '</div>';
 
-    // 3. Termômetro da Memória SRS (3 cores)
     const thermoHtml =
       '<div class="esl-bol-section">' +
         '<div class="esl-thermo-head">' +
@@ -1491,7 +1753,6 @@
         '</div>' +
       '</div>';
 
-    // 4. Mapa das Partes do Vídeo Atual (P1–Pn)
     const parts = d.activeParts || [];
     const partsHtml = parts.length
       ? '<div class="esl-bol-section">' +
@@ -1507,7 +1768,6 @@
         '</div>'
       : '';
 
-    // 5. Diário de Conversação (últimas avaliações do Tutor IA)
     const diarioList = d.diario || [];
     const diarioHtml = diarioList.length
       ? '<div class="esl-bol-section">' +
@@ -1522,7 +1782,6 @@
         '</div>'
       : '';
 
-    // 6. Arquitetura Rotativa + Acervo
     const acervoHtml = acervoLen
       ? d.acervo.map(v =>
           '<div class="esl-acervo-item">' +
@@ -1612,6 +1871,8 @@
     cinemaToggleEco,
     tapToMine,
     mineHighlightTerm,
+    openHighlightActions,
+    closeHiPopover,
     openPodcast,
     togglePodcast,
     stopPodcast,
@@ -1622,6 +1883,8 @@
     toggleReadLoop,
     completeReading,
     switchGrammarTab,
+    openGrammarDeepDive,
+    openGrammarTopicPractice,
     switchP14Tab,
     speakDictation,
     toggleDictHint,
@@ -1637,4 +1900,4 @@
     archiveCurrentVideo
   };
 })();
-// === FIM DO COCKPIT_MODULOS.JS V8.8 ===
+// === FIM DO COCKPIT_MODULOS.JS V8.9 ===
