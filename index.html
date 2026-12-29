@@ -1265,6 +1265,13 @@
       });
     }
 
+    function formatPartCode(code) {
+      const s = String(code || '').trim().toUpperCase();
+      const m = s.match(/^(?:PARTE\s*|P)0*(\d+)$/i);
+      if (m) return 'P' + String(parseInt(m[1], 10)).padStart(2, '0');
+      return s || 'P01';
+    }
+
     const SRS_GRADES = [1, 2, 3, 4, 5];
     const SRS_LABELS = {
       0: 'Novo',
@@ -1662,11 +1669,14 @@
           if (fill) { fill.style.width = '100%'; fill.classList.add('done'); }
 
           STATE.lessons = ((data && data.lessons) || []).map(l => {
-            if (l && Array.isArray(l.phrases)) {
-              l.phrases.forEach(p => {
-                p.origStart = Number(p.start) || 0;
-                p.origEnd = Number(p.end) || (p.origStart + 3);
-              });
+            if (l) {
+              l.code = formatPartCode(l.code);
+              if (Array.isArray(l.phrases)) {
+                l.phrases.forEach(p => {
+                  p.origStart = Number(p.start) || 0;
+                  p.origEnd = Number(p.end) || (p.origStart + 3);
+                });
+              }
             }
             return l;
           });
@@ -2577,7 +2587,7 @@
           btn.textContent = 'Somar na Planilha';
           showToast('Erro ao gravar: ' + err.message);
         })
-        .esl_logExposureTime(l ? l.code : 'P1', Math.max(15, STATE.totalSeconds), startTime);
+        .esl_logExposureTime(l ? formatPartCode(l.code) : 'P01', Math.max(15, STATE.totalSeconds), startTime);
     }
 
     /* ===== TUTOR IA · CONVERSAÇÃO NATIVA (GEMINI / CLAUDE + FEEDBACK DIÁRIO) ===== */
@@ -2715,7 +2725,7 @@
           showToast('Erro ao salvar feedback: ' + err.message);
         })
         .esl_saveDiarioConversacao({
-          parte: l ? l.code : 'P1',
+          parte: l ? formatPartCode(l.code) : 'P01',
           tema: STATE.videoTitle || (l ? l.title : 'Vlog Atual'),
           engajamento: eng,
           assertividade: ass,
@@ -2879,6 +2889,7 @@
     /* ===== PONTE GLOBAL PARA cockpit_modulos.js ===== */
     window.ESL_APP = {
       STATE,
+      formatPartCode,
       currentLesson,
       activePhrases,
       stopAudio,
