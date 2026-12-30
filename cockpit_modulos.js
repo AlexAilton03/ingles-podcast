@@ -1,10 +1,10 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V9.0 ROTATIVO (cockpit_modulos.js)
+ * COCKPIT DE INGLÊS (ESL) — V9.1 ROTATIVO (cockpit_modulos.js)
  * Painel Deep 2x3 + Podcast & Acervo Permanente (MP3 Drive + Col. J + Telemetria)
- * + Cinema Travado (Holofote Sync Blindado + Highlights Azuis + YouGlish)
+ * + Cinema (Holofote Sync Blindado + Highlights Azuis + Trio YouGlish/Forvo/Reverso)
  * + 14 Pílulas (10q, ≥85%, Pílula 7 Deep + Fila 10q/Tópico + YouTube Curado)
- * + Ditado + SRS Geral + Boletim
+ * + Ditado + SRS Geral com Selos Coloridos, Grifo & Contador de Phrasal Verbs + Boletim
  * ==============================================================================
  */
 
@@ -55,14 +55,23 @@
     readLooping: false,
     readIdx: 0,
 
-    // SRS Geral
-    srsFilter: 'due', // 'due' | 'weak' | 'all'
+    // SRS Geral (filtros de fila + categoria + modo cards/lista)
+    srsFilter: 'due',      // 'due' | 'weak' | 'all'
+    srsCatFilter: 'all',   // 'all' | 'phrasal' | 'collocation' | 'idiom' | 'chunk'
+    srsViewMode: 'cards',  // 'cards' | 'list'
     srsItems: [],
     srsIdx: 0,
     srsRevealed: false,
 
     // Boletim
     boletimData: null
+  };
+
+  const SRS_CAT_META = {
+    phrasal:     { key: 'phrasal',     label: 'Phrasal Verb',      plural: 'Phrasal Verbs', emoji: '🟢', cls: 'cat-phrasal' },
+    collocation: { key: 'collocation', label: 'Collocation',       plural: 'Collocations',  emoji: '🔵', cls: 'cat-collocation' },
+    idiom:       { key: 'idiom',       label: 'Idiom / Expressão', plural: 'Idioms',        emoji: '🟠', cls: 'cat-idiom' },
+    chunk:       { key: 'chunk',       label: 'Chunk / Gramática', plural: 'Chunks',        emoji: '🟣', cls: 'cat-chunk' }
   };
 
   const PILLS_META = [
@@ -101,12 +110,143 @@
     return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  function buildYouglishUrl(term) {
-    const clean = String(term || '')
+  function cleanLookupTerm(term) {
+    return String(term || '')
       .replace(/[.,!?;:"()[\]{}]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    return 'https://youglish.com/pronounce/' + encodeURIComponent(clean) + '/english';
+  }
+
+  function buildYouglishUrl(term) {
+    return 'https://youglish.com/pronounce/' + encodeURIComponent(cleanLookupTerm(term)) + '/english/us';
+  }
+
+  function buildForvoUrl(term) {
+    return 'https://forvo.com/word/' + encodeURIComponent(cleanLookupTerm(term).toLowerCase()) + '/#en';
+  }
+
+  function buildReversoUrl(term) {
+    return 'https://context.reverso.net/traducao/ingles-portugues/' + encodeURIComponent(cleanLookupTerm(term));
+  }
+
+  /* ==========================================================================
+   * 0. ESTILOS V9.1 (MENU TRIPLO + SELOS COLORIDOS E GRIFO NO SRS GERAL)
+   * ========================================================================== */
+
+  function ensureV9EnhancementStyles() {
+    if (document.getElementById('eslV91Styles')) return;
+    const st = document.createElement('style');
+    st.id = 'eslV91Styles';
+    st.textContent =
+      '.esl-lookup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px;}' +
+      '.esl-lookup-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 6px;border-radius:11px;border:1px solid var(--esl-border,#cbd5e1);background:var(--esl-card-soft,#f8fafc);color:var(--esl-text,#0f172a);font-size:12px;font-weight:800;text-decoration:none;text-align:center;transition:transform .12s,border-color .15s;}' +
+      '.esl-lookup-btn small{font-size:10px;font-weight:600;color:var(--esl-muted,#64748b);}' +
+      '.esl-lookup-btn:active{transform:scale(0.97);}' +
+      '.esl-lookup-btn.is-yg{border-color:rgba(79,70,229,0.45);}' +
+      '.esl-lookup-btn.is-fv{border-color:rgba(16,185,129,0.45);}' +
+      '.esl-lookup-btn.is-rv{border-color:rgba(245,158,11,0.45);}' +
+      '.esl-cat-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;}' +
+      '.esl-cat-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;border:1px solid var(--esl-border,#cbd5e1);background:var(--esl-card,#fff);color:var(--esl-text,#0f172a);font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;}' +
+      '.esl-cat-chip.active{box-shadow:inset 0 0 0 1.5px currentColor;}' +
+      '.esl-cat-chip.cat-phrasal{background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.45);color:#059669;}' +
+      '.esl-cat-chip.cat-collocation{background:rgba(37,99,235,0.14);border-color:rgba(37,99,235,0.45);color:#2563eb;}' +
+      '.esl-cat-chip.cat-idiom{background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.48);color:#d97706;}' +
+      '.esl-cat-chip.cat-chunk{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.45);color:#7c3aed;}' +
+      'body.dark .esl-cat-chip.cat-phrasal{color:#34d399;}' +
+      'body.dark .esl-cat-chip.cat-collocation{color:#60a5fa;}' +
+      'body.dark .esl-cat-chip.cat-idiom{color:#fbbf24;}' +
+      'body.dark .esl-cat-chip.cat-chunk{color:#a78bfa;}' +
+      '.esl-srs-badge-row{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;}' +
+      '.esl-srs-cat-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;letter-spacing:0.2px;border:1px solid transparent;}' +
+      '.esl-srs-cat-badge.cat-phrasal{background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#059669;}' +
+      '.esl-srs-cat-badge.cat-collocation{background:rgba(37,99,235,0.16);border-color:rgba(37,99,235,0.45);color:#2563eb;}' +
+      '.esl-srs-cat-badge.cat-idiom{background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#d97706;}' +
+      '.esl-srs-cat-badge.cat-chunk{background:rgba(139,92,246,0.16);border-color:rgba(139,92,246,0.45);color:#7c3aed;}' +
+      'body.dark .esl-srs-cat-badge.cat-phrasal{color:#34d399;}' +
+      'body.dark .esl-srs-cat-badge.cat-collocation{color:#60a5fa;}' +
+      'body.dark .esl-srs-cat-badge.cat-idiom{color:#fbbf24;}' +
+      'body.dark .esl-srs-cat-badge.cat-chunk{color:#a78bfa;}' +
+      '.esl-srs-mark{padding:1px 5px;border-radius:6px;font-weight:900;}' +
+      '.esl-srs-mark.cat-phrasal{background:rgba(16,185,129,0.20);color:#059669;}' +
+      '.esl-srs-mark.cat-collocation{background:rgba(37,99,235,0.20);color:#2563eb;}' +
+      '.esl-srs-mark.cat-idiom{background:rgba(245,158,11,0.22);color:#d97706;}' +
+      '.esl-srs-mark.cat-chunk{background:rgba(139,92,246,0.20);color:#7c3aed;}' +
+      'body.dark .esl-srs-mark.cat-phrasal{color:#34d399;}' +
+      'body.dark .esl-srs-mark.cat-collocation{color:#60a5fa;}' +
+      'body.dark .esl-srs-mark.cat-idiom{color:#fbbf24;}' +
+      'body.dark .esl-srs-mark.cat-chunk{color:#c4b5fd;}' +
+      '.esl-srs-list-item{background:var(--esl-card,#fff);border:1px solid var(--esl-border,#e2e8f0);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}';
+    document.head.appendChild(st);
+  }
+
+  /* ==========================================================================
+   * 0.1. CATEGORIAS & CACHE LOCAL DE TAGS SRS (FUNCIONA IMEDIATAMENTE)
+   * ========================================================================== */
+
+  function normalizeSrsCategory(rawType) {
+    const s = String(rawType || '').toLowerCase();
+    if (!s) return '';
+    if (s.indexOf('phrasal') !== -1) return 'phrasal';
+    if (s.indexOf('colloc') !== -1) return 'collocation';
+    if (s.indexOf('idiom') !== -1 || s.indexOf('express') !== -1 || s.indexOf('slang') !== -1 || s.indexOf('gíria') !== -1) return 'idiom';
+    if (s.indexOf('chunk') !== -1 || s.indexOf('gram') !== -1 || s.indexOf('link') !== -1 || s.indexOf('struct') !== -1) return 'chunk';
+    return 'chunk';
+  }
+
+  function loadLocalSrsTagMap() {
+    try {
+      return JSON.parse(localStorage.getItem('esl_srs_tags_v91') || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLocalSrsTag(enKey, term, rawType) {
+    const cat = normalizeSrsCategory(rawType);
+    if (!cat && !term) return;
+    const map = loadLocalSrsTagMap();
+    const payload = { cat: cat || 'chunk', term: String(term || '').trim() };
+    if (enKey) map[String(enKey).toLowerCase().trim()] = payload;
+    if (term) map['term::' + String(term).toLowerCase().trim()] = payload;
+    try { localStorage.setItem('esl_srs_tags_v91', JSON.stringify(map)); } catch (e) {}
+  }
+
+  function resolveSrsItemMeta(item) {
+    if (!item) return { cat: '', term: '', sentence: '' };
+    const rawEn = String(item.en || '').trim();
+    let cat = normalizeSrsCategory(item.categoria || item.category || item.type || '');
+    let term = String(item.trecho || item.term || '').trim();
+    let sentence = rawEn;
+
+    // Se a frase veio no formato "term — frase completa", separa trecho e frase
+    const dashSplit = rawEn.split(/\s+—\s+/);
+    if (dashSplit.length >= 2) {
+      if (!term) term = dashSplit[0].trim();
+      sentence = dashSplit.slice(1).join(' — ').trim();
+    }
+
+    // Busca complemento no cache local salvo no momento do clique no Cinema
+    const tagMap = loadLocalSrsTagMap();
+    const hitFull = tagMap[rawEn.toLowerCase()];
+    const hitTerm = term ? tagMap['term::' + term.toLowerCase()] : null;
+    const hit = hitFull || hitTerm;
+    if (hit) {
+      if (!cat && hit.cat) cat = hit.cat;
+      if (!term && hit.term) term = hit.term;
+    }
+
+    return { cat: cat, term: term, sentence: sentence || rawEn };
+  }
+
+  function formatSrsSentenceHtml(sentence, term, catKey) {
+    const safeSent = escHtml(sentence);
+    if (!term) return safeSent;
+    const meta = SRS_CAT_META[catKey] || SRS_CAT_META.chunk;
+    const re = new RegExp('(' + escRegex(escHtml(term)) + ')', 'i');
+    if (!re.test(safeSent)) {
+      return '<span class="esl-srs-mark ' + meta.cls + '">' + escHtml(term) + '</span> — ' + safeSent;
+    }
+    return safeSent.replace(re, '<span class="esl-srs-mark ' + meta.cls + '">$1</span>');
   }
 
   /* ==========================================================================
@@ -117,7 +257,7 @@
     const a = app();
     const l = a && a.currentLesson ? a.currentLesson() : null;
     const title = (a && a.STATE && a.STATE.videoTitle) || 'vlog';
-    return 'esl_prog_' + title.slice(0, 24) + '_' + (l ? l.code : 'P1');
+    return 'esl_prog_' + title.slice(0, 24) + '_' + (l ? l.code : 'P01');
   }
 
   function loadProgress() {
@@ -228,6 +368,7 @@
 
   function openPanel() {
     stopAllMedia();
+    ensureV9EnhancementStyles();
     DEEP.activeView = 'panel';
     const a = app();
     const l = a.currentLesson();
@@ -250,7 +391,7 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openCinema()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎬</span>' + renderRingHtml(prog.cinema || 0) + '</div>' +
-          '<div><div class="esl-deep-title">Cinema Contínuo</div><div class="esl-deep-sub">Vídeo travado + Holofote + Eco + YouGlish</div></div>' +
+          '<div><div class="esl-deep-title">Cinema</div><div class="esl-deep-sub">Vídeo travado + Holofote + YouGlish, Forvo & Reverso</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openExercisesHub()">' +
@@ -278,7 +419,7 @@
   }
 
   /* ==========================================================================
-   * 4. MODO CINEMA CONTÍNUO (HOLOFOTE SYNC + HIGHLIGHTS AZUIS + YOUGLISH)
+   * 4. MODO CINEMA (HOLOFOTE SYNC + HIGHLIGHTS AZUIS + YOUGLISH / FORVO / REVERSO)
    * ========================================================================== */
 
   function formatEnWithHighlights(text, idx, highlights) {
@@ -296,7 +437,7 @@
       html = html.replace(re, function (m) {
         return (
           '<span class="esl-hi-term' + (saved ? ' is-saved' : '') + '" ' +
-            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para SRS ou YouGlish)') + '" ' +
+            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para SRS, YouGlish, Forvo ou Reverso)') + '" ' +
             'onclick="event.stopPropagation();ESL_DEEP.openHighlightActions(' + idx + ', \'' + escAttr(termClean) + '\', \'' + escAttr(h.type || 'Expressão') + '\', \'' + escAttr(h.pt || '') + '\')">' +
             m + (saved ? ' ✓' : '') +
           '</span>'
@@ -313,9 +454,14 @@
   }
 
   function openHighlightActions(idx, term, type, ptShort) {
+    ensureV9EnhancementStyles();
     closeHiPopover();
     const saved = Boolean(DEEP.cinemaSavedTerms[String(term).toLowerCase()]);
+    const catKey = normalizeSrsCategory(type);
+    const catMeta = SRS_CAT_META[catKey] || SRS_CAT_META.chunk;
     const ygUrl = buildYouglishUrl(term);
+    const fvUrl = buildForvoUrl(term);
+    const rvUrl = buildReversoUrl(term);
 
     const wrap = document.createElement('div');
     wrap.id = 'eslHiPopover';
@@ -323,20 +469,29 @@
     wrap.onclick = function (e) { if (e.target === wrap) closeHiPopover(); };
 
     wrap.innerHTML =
-      '<div class="esl-dict-card" style="width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.35);">' +
+      '<div class="esl-dict-card" style="width:100%;max-width:430px;box-shadow:0 20px 50px rgba(0,0,0,0.35);">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-          '<span class="esl-kpi-pill">' + escHtml(type || 'Expressão') + '</span>' +
+          '<span class="esl-srs-cat-badge ' + catMeta.cls + '">' + catMeta.emoji + ' ' + escHtml(type || catMeta.label) + '</span>' +
           '<button class="esl-nav-btn" onclick="ESL_DEEP.closeHiPopover()">✕</button>' +
         '</div>' +
         '<div style="font-size:19px;font-weight:900;color:var(--esl-primary);margin-bottom:4px;">' + escHtml(term) + '</div>' +
         (ptShort ? '<div style="font-size:14px;color:var(--esl-muted);margin-bottom:14px;">🇧🇷 ' + escHtml(ptShort) + '</div>' : '<div style="margin-bottom:12px;"></div>') +
-        '<div style="display:flex;flex-direction:column;gap:8px;">' +
-          '<button class="esl-cinema-btn active" style="width:100%;" onclick="ESL_DEEP.mineHighlightTerm(null, ' + idx + ', \'' + escAttr(term) + '\', \'' + escAttr(ptShort || '') + '\');ESL_DEEP.closeHiPopover();">' +
-            (saved ? '✅ Já salvo no SRS (Salvar novamente)' : '➕ Salvar no 9_SRS_Geral_Acumulado') +
+        '<div style="display:flex;flex-direction:column;gap:9px;">' +
+          '<button class="esl-cinema-btn active" style="width:100%;" onclick="ESL_DEEP.mineHighlightTerm(null, ' + idx + ', \'' + escAttr(term) + '\', \'' + escAttr(ptShort || '') + '\', \'' + escAttr(type || catMeta.label) + '\');ESL_DEEP.closeHiPopover();">' +
+            (saved ? '✅ Já salvo no SRS (Salvar novamente)' : '➕ Salvar no SRS Geral (' + catMeta.emoji + ' ' + catMeta.label + ')') +
           '</button>' +
-          '<a href="' + escAttr(ygUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-cinema-btn" style="width:100%;text-align:center;text-decoration:none;display:block;box-sizing:border-box;" onclick="ESL_DEEP.closeHiPopover();">' +
-            '🔊 Ouvir Nativos no YouGlish ↗' +
-          '</a>' +
+          '<div style="font-size:11px;font-weight:700;color:var(--esl-muted);text-align:center;margin-top:2px;">CONSULTAR EM CONTEXTO & PRONÚNCIA (ABRE EM NOVA ABA)</div>' +
+          '<div class="esl-lookup-grid">' +
+            '<a href="' + escAttr(ygUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-yg">' +
+              '<span>🎬 YouGlish</span><small>Vídeos reais</small>' +
+            '</a>' +
+            '<a href="' + escAttr(fvUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-fv">' +
+              '<span>🔊 Forvo</span><small>Pronúncia</small>' +
+            '</a>' +
+            '<a href="' + escAttr(rvUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-rv">' +
+              '<span>📖 Reverso</span><small>Frases EN/PT</small>' +
+            '</a>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
@@ -388,12 +543,17 @@
       });
   }
 
-  function mineHighlightTerm(el, idx, term, ptShort) {
+  function mineHighlightTerm(el, idx, term, ptShort, rawType) {
     const l = app().currentLesson();
     if (!l || !l.phrases[idx]) return;
     const p = l.phrases[idx];
     const key = String(term).toLowerCase();
     DEEP.cinemaSavedTerms[key] = true;
+
+    const catKey = normalizeSrsCategory(rawType);
+    const catMeta = SRS_CAT_META[catKey] || SRS_CAT_META.chunk;
+    const enFinal = term + ' — ' + p.en;
+    saveLocalSrsTag(enFinal, term, catMeta.label);
 
     if (el) {
       el.classList.add('is-saved');
@@ -407,24 +567,27 @@
     }
 
     const ptFinal = ptShort ? (ptShort + (p.pt ? ' • ' + p.pt : '')) : (p.pt || '');
-    app().showToast('⏳ Salvando "' + term + '" no SRS Geral...');
+    app().showToast('⏳ Salvando "' + term + '" (' + catMeta.label + ') no SRS Geral...');
 
     google.script.run
       .withSuccessHandler(res => {
         if (res && res.srsGeralSummary) app().STATE.srsGeralSummary = res.srsGeralSummary;
-        app().showToast('✅ "' + term + '" salvo no 9_SRS_Geral_Acumulado!');
+        app().showToast('✅ "' + term + '" (' + catMeta.emoji + ' ' + catMeta.label + ') salvo no SRS Geral!');
       })
       .withFailureHandler(err => app().showToast('Erro ao salvar expressão: ' + err.message))
       .esl_tapToMineSrs({
         tema: app().STATE.videoTitle || l.title,
         parte: l.code,
-        en: term + ' — ' + p.en,
-        pt: ptFinal
+        en: enFinal,
+        pt: ptFinal,
+        categoria: catMeta.label,
+        trecho: term
       });
   }
 
   function openCinema() {
     stopAllMedia();
+    ensureV9EnhancementStyles();
     DEEP.activeView = 'cinema';
     const l = app().currentLesson();
     if (!l || !l.phrases.length) {
@@ -457,7 +620,7 @@
         '<div class="esl-cinema-subs-card" id="eslCinemaSubs">' + subsHtml + '</div>' +
       '</div>';
 
-    renderShell('🎬 Cinema Contínuo • ' + l.code, html, true);
+    renderShell('🎬 Cinema • ' + l.code, html, true);
     initCinemaPlayer(l);
     fetchCinemaHighlights(l);
   }
@@ -764,6 +927,7 @@
     const l = app().currentLesson();
     if (!l || !l.phrases[idx]) return;
     const p = l.phrases[idx];
+    saveLocalSrsTag(p.en, '', 'Chunk / Gramática');
     app().showToast('⏳ Salvando em 9_SRS_Geral_Acumulado...');
     google.script.run
       .withSuccessHandler(res => {
@@ -775,7 +939,9 @@
         tema: app().STATE.videoTitle || l.title,
         parte: l.code,
         en: p.en,
-        pt: p.pt || ''
+        pt: p.pt || '',
+        categoria: 'Chunk / Gramática',
+        trecho: ''
       });
   }
 
@@ -1211,7 +1377,7 @@
   }
 
   /* ==========================================================================
-   * 6. HUB DE EXERCÍCIOS (14 PÍLULAS NUMERADAS 2x7 + TRAVA ≥ 85%)
+   * 6. HUB DE EXERCÍCIOS (14 PÍLULAS NUMERADAS + TRAVA ≥ 85%)
    * ========================================================================== */
 
   function openExercisesHub() {
@@ -1238,7 +1404,7 @@
       );
     }).join('');
 
-    renderShell('📝 Exercícios (14 Pílulas) • ' + (l ? l.code : 'P1'), '<div class="esl-ex-hub-grid">' + pillsHtml + '</div>', true);
+    renderShell('📝 Exercícios (14 Pílulas) • ' + (l ? l.code : 'P01'), '<div class="esl-ex-hub-grid">' + pillsHtml + '</div>', true);
   }
 
   function openExercisePill(modId, idx, forceRefresh) {
@@ -1904,13 +2070,15 @@
   }
 
   /* ==========================================================================
-   * 7. SRS GERAL ACUMULADO (9_SRS_GERAL_ACUMULADO — MODO FLASHCARD)
+   * 7. SRS GERAL ACUMULADO (SELOS COLORIDOS + GRIFO + CONTADOR PHRASAL VERBS)
    * ========================================================================== */
 
-  function openSrsGeral(filterMode) {
+  function openSrsGeral(filterMode, catMode) {
     stopAllMedia();
+    ensureV9EnhancementStyles();
     DEEP.activeView = 'srs';
     if (filterMode) DEEP.srsFilter = filterMode;
+    if (catMode) DEEP.srsCatFilter = catMode;
 
     renderShell('🧠 SRS Geral Acumulado', '<div style="text-align:center;padding:30px;color:var(--esl-muted);">Carregando baralho permanente...</div>', true);
 
@@ -1929,8 +2097,40 @@
       .esl_getSrsGeral(DEEP.srsFilter);
   }
 
+  function getFilteredSrsItems() {
+    const all = DEEP.srsItems || [];
+    if (!DEEP.srsCatFilter || DEEP.srsCatFilter === 'all') return all;
+    return all.filter(it => resolveSrsItemMeta(it).cat === DEEP.srsCatFilter);
+  }
+
+  function setSrsCatFilter(cat) {
+    DEEP.srsCatFilter = cat || 'all';
+    DEEP.srsIdx = 0;
+    DEEP.srsRevealed = false;
+    renderSrsFlashcard();
+  }
+
+  function toggleSrsViewMode() {
+    DEEP.srsViewMode = DEEP.srsViewMode === 'list' ? 'cards' : 'list';
+    renderSrsFlashcard();
+  }
+
+  function speakSrsText(text) {
+    if (text) app().speakEnglish(text);
+  }
+
   function renderSrsFlashcard() {
+    ensureV9EnhancementStyles();
     const sum = (app().STATE && app().STATE.srsGeralSummary) || { dueToday: 0, weak1to3: 0, total: 0 };
+    const allItems = DEEP.srsItems || [];
+
+    // Contagem por categoria no recorte atual
+    const counts = { phrasal: 0, collocation: 0, idiom: 0, chunk: 0 };
+    allItems.forEach(it => {
+      const m = resolveSrsItemMeta(it);
+      if (m.cat && counts[m.cat] !== undefined) counts[m.cat]++;
+    });
+
     const tabs =
       '<div class="esl-subtabs">' +
         '<button class="esl-subtab-btn' + (DEEP.srsFilter === 'due' ? ' active' : '') + '" onclick="ESL_DEEP.openSrsGeral(\'due\')">🔥 Hoje (' + sum.dueToday + ')</button>' +
@@ -1938,26 +2138,88 @@
         '<button class="esl-subtab-btn' + (DEEP.srsFilter === 'all' ? ' active' : '') + '" onclick="ESL_DEEP.openSrsGeral(\'all\')">📚 Todas (' + sum.total + ')</button>' +
       '</div>';
 
-    if (!DEEP.srsItems.length || DEEP.srsIdx >= DEEP.srsItems.length) {
+    const catBar =
+      '<div class="esl-cat-bar">' +
+        '<button class="esl-cat-chip' + (DEEP.srsCatFilter === 'all' ? ' active' : '') + '" onclick="ESL_DEEP.setSrsCatFilter(\'all\')">Todos (' + allItems.length + ')</button>' +
+        '<button class="esl-cat-chip cat-phrasal' + (DEEP.srsCatFilter === 'phrasal' ? ' active' : '') + '" onclick="ESL_DEEP.setSrsCatFilter(\'phrasal\')">🟢 Phrasal Verbs (' + counts.phrasal + ')</button>' +
+        '<button class="esl-cat-chip cat-collocation' + (DEEP.srsCatFilter === 'collocation' ? ' active' : '') + '" onclick="ESL_DEEP.setSrsCatFilter(\'collocation\')">🔵 Collocations (' + counts.collocation + ')</button>' +
+        '<button class="esl-cat-chip cat-idiom' + (DEEP.srsCatFilter === 'idiom' ? ' active' : '') + '" onclick="ESL_DEEP.setSrsCatFilter(\'idiom\')">🟠 Idioms (' + counts.idiom + ')</button>' +
+        '<button class="esl-cat-chip cat-chunk' + (DEEP.srsCatFilter === 'chunk' ? ' active' : '') + '" onclick="ESL_DEEP.setSrsCatFilter(\'chunk\')">🟣 Chunks (' + counts.chunk + ')</button>' +
+        '<button class="esl-nav-btn" style="margin-left:auto;" onclick="ESL_DEEP.toggleSrsViewMode()">' + (DEEP.srsViewMode === 'list' ? '🃏 Cartões' : '📋 Lista') + '</button>' +
+      '</div>';
+
+    const filtered = getFilteredSrsItems();
+
+    if (!filtered.length) {
       renderShell(
         '🧠 SRS Geral Acumulado',
-        tabs +
+        tabs + catBar +
           '<div class="esl-flashcard">' +
             '<div style="font-size:32px;margin-bottom:8px;">✅</div>' +
-            '<div class="esl-flashcard-en">Fila em dia!</div>' +
-            '<div class="esl-flashcard-pt">Nenhuma carta pendente neste filtro.</div>' +
+            '<div class="esl-flashcard-en">Nenhum item neste filtro!</div>' +
+            '<div class="esl-flashcard-pt">' +
+              (DEEP.srsCatFilter !== 'all'
+                ? 'Toque em "Todos" ou clique em "📚 Todas" acima para ver o acervo completo.'
+                : 'Fila em dia! Nenhuma carta pendente.') +
+            '</div>' +
           '</div>',
         true
       );
       return;
     }
 
-    const item = DEEP.srsItems[DEEP.srsIdx];
+    // Modo Lista Limpa (ótimo para consultar todos os Phrasal Verbs ou Collocations)
+    if (DEEP.srsViewMode === 'list') {
+      const listHtml = filtered.map(it => {
+        const meta = resolveSrsItemMeta(it);
+        const cInfo = SRS_CAT_META[meta.cat];
+        const badge = cInfo
+          ? '<span class="esl-srs-cat-badge ' + cInfo.cls + '" style="margin-bottom:5px;">' + cInfo.emoji + ' ' + cInfo.label + '</span>'
+          : '';
+        return (
+          '<div class="esl-srs-list-item">' +
+            '<div style="min-width:0;flex:1;">' +
+              badge +
+              '<div style="font-size:14.5px;font-weight:700;line-height:1.4;">' + formatSrsSentenceHtml(meta.sentence, meta.term, meta.cat) + '</div>' +
+              (it.pt ? '<div style="font-size:12.5px;color:var(--esl-muted);margin-top:3px;">🇧🇷 ' + escHtml(it.pt) + '</div>' : '') +
+              '<div style="font-size:11px;color:var(--esl-muted);margin-top:4px;">' + escHtml(it.tema) + ' • ' + escHtml(it.parte) + '</div>' +
+            '</div>' +
+            '<button class="esl-nav-btn" onclick="ESL_DEEP.speakSrsText(\'' + escAttr(meta.sentence) + '\')">🔊</button>' +
+          '</div>'
+        );
+      }).join('');
+
+      renderShell('🧠 SRS Geral • Lista (' + filtered.length + ')', tabs + catBar + listHtml, true);
+      return;
+    }
+
+    if (DEEP.srsIdx >= filtered.length) {
+      renderShell(
+        '🧠 SRS Geral Acumulado',
+        tabs + catBar +
+          '<div class="esl-flashcard">' +
+            '<div style="font-size:32px;margin-bottom:8px;">🏆</div>' +
+            '<div class="esl-flashcard-en">Fila concluída!</div>' +
+            '<div class="esl-flashcard-pt">Você revisou todas as ' + filtered.length + ' cartas deste filtro.</div>' +
+          '</div>',
+        true
+      );
+      return;
+    }
+
+    const item = filtered[DEEP.srsIdx];
+    const meta = resolveSrsItemMeta(item);
+    const cInfo = SRS_CAT_META[meta.cat];
+    const badgeHtml = cInfo
+      ? '<div class="esl-srs-badge-row"><span class="esl-srs-cat-badge ' + cInfo.cls + '">' + cInfo.emoji + ' ' + cInfo.label + (meta.term ? (' • ' + escHtml(meta.term)) : '') + '</span></div>'
+      : '';
+
     const html =
-      tabs +
+      tabs + catBar +
       '<div class="esl-flashcard">' +
-        '<div class="esl-flashcard-meta">' + escHtml(item.tema) + ' • ' + escHtml(item.parte) + ' (' + (DEEP.srsIdx + 1) + '/' + DEEP.srsItems.length + ')</div>' +
-        '<div class="esl-flashcard-en">' + escHtml(item.en) + '</div>' +
+        badgeHtml +
+        '<div class="esl-flashcard-meta">' + escHtml(item.tema) + ' • ' + escHtml(item.parte) + ' (' + (DEEP.srsIdx + 1) + '/' + filtered.length + ')</div>' +
+        '<div class="esl-flashcard-en">' + formatSrsSentenceHtml(meta.sentence, meta.term, meta.cat) + '</div>' +
         '<div style="margin-top:12px;">' +
           '<button class="esl-nav-btn" onclick="ESL_DEEP.speakSrsCurrent()">🔊 Ouvir Áudio</button> ' +
           '<button class="esl-nav-btn" onclick="ESL_DEEP.revealSrs()">👁️ Ver Tradução</button>' +
@@ -1976,8 +2238,11 @@
   }
 
   function speakSrsCurrent() {
-    const item = DEEP.srsItems[DEEP.srsIdx];
-    if (item) app().speakEnglish(item.en);
+    const filtered = getFilteredSrsItems();
+    const item = filtered[DEEP.srsIdx];
+    if (!item) return;
+    const meta = resolveSrsItemMeta(item);
+    app().speakEnglish(meta.sentence || item.en);
   }
 
   function revealSrs() {
@@ -1986,7 +2251,8 @@
   }
 
   function gradeSrsGeral(grade) {
-    const item = DEEP.srsItems[DEEP.srsIdx];
+    const filtered = getFilteredSrsItems();
+    const item = filtered[DEEP.srsIdx];
     if (!item) return;
     DEEP.srsIdx++;
     DEEP.srsRevealed = false;
@@ -2261,11 +2527,14 @@
     nextQuizStep,
     retryQuiz,
     openSrsGeral,
+    setSrsCatFilter,
+    toggleSrsViewMode,
     speakSrsCurrent,
+    speakSrsText,
     revealSrs,
     gradeSrsGeral,
     openBoletim,
     archiveCurrentVideo
   };
 })();
-// === FIM DO COCKPIT_MODULOS.JS V9.0 ===
+// === FIM DO COCKPIT_MODULOS.JS V9.1 ===
