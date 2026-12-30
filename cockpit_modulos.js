@@ -1,8 +1,8 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V9.1 ROTATIVO (cockpit_modulos.js)
+ * COCKPIT DE INGLÊS (ESL) — V9.2 ROTATIVO (cockpit_modulos.js)
  * Painel Deep 2x3 + Podcast & Acervo Permanente (MP3 Drive + Col. J + Telemetria)
- * + Cinema (Holofote Sync Blindado + Highlights Azuis + Trio YouGlish/Forvo/Reverso)
+ * + Cinema (Holofote Sync Blindado + Highlights Azuis + Trio YouGlish/Cambridge/Reverso)
  * + 14 Pílulas (10q, ≥85%, Pílula 7 Deep + Fila 10q/Tópico + YouTube Curado)
  * + Ditado + SRS Geral com Selos Coloridos, Grifo & Contador de Phrasal Verbs + Boletim
  * ==============================================================================
@@ -121,8 +121,8 @@
     return 'https://youglish.com/pronounce/' + encodeURIComponent(cleanLookupTerm(term)) + '/english/us';
   }
 
-  function buildForvoUrl(term) {
-    return 'https://forvo.com/word/' + encodeURIComponent(cleanLookupTerm(term).toLowerCase()) + '/#en';
+  function buildCambridgeUrl(term) {
+    return 'https://dictionary.cambridge.org/search/english/direct/?q=' + encodeURIComponent(cleanLookupTerm(term));
   }
 
   function buildReversoUrl(term) {
@@ -130,7 +130,7 @@
   }
 
   /* ==========================================================================
-   * 0. ESTILOS V9.1 (MENU TRIPLO + SELOS COLORIDOS E GRIFO NO SRS GERAL)
+   * 0. ESTILOS V9.2 (MENU TRIPLO + SELOS COLORIDOS E GRIFO NO SRS GERAL)
    * ========================================================================== */
 
   function ensureV9EnhancementStyles() {
@@ -391,7 +391,7 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openCinema()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎬</span>' + renderRingHtml(prog.cinema || 0) + '</div>' +
-          '<div><div class="esl-deep-title">Cinema</div><div class="esl-deep-sub">Vídeo travado + Holofote + YouGlish, Forvo & Reverso</div></div>' +
+          '<div><div class="esl-deep-title">Cinema</div><div class="esl-deep-sub">Vídeo travado + Holofote + YouGlish, Cambridge & Reverso</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openExercisesHub()">' +
@@ -419,7 +419,7 @@
   }
 
   /* ==========================================================================
-   * 4. MODO CINEMA (HOLOFOTE SYNC + HIGHLIGHTS AZUIS + YOUGLISH / FORVO / REVERSO)
+   * 4. MODO CINEMA (HOLOFOTE SYNC + HIGHLIGHTS AZUIS + YOUGLISH / CAMBRIDGE / REVERSO)
    * ========================================================================== */
 
   function formatEnWithHighlights(text, idx, highlights) {
@@ -437,7 +437,7 @@
       html = html.replace(re, function (m) {
         return (
           '<span class="esl-hi-term' + (saved ? ' is-saved' : '') + '" ' +
-            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para SRS, YouGlish, Forvo ou Reverso)') + '" ' +
+            'title="' + escAttr((h.type || 'Expressão') + (h.pt ? ' — ' + h.pt : '') + ' (toque para SRS, YouGlish, Cambridge ou Reverso)') + '" ' +
             'onclick="event.stopPropagation();ESL_DEEP.openHighlightActions(' + idx + ', \'' + escAttr(termClean) + '\', \'' + escAttr(h.type || 'Expressão') + '\', \'' + escAttr(h.pt || '') + '\')">' +
             m + (saved ? ' ✓' : '') +
           '</span>'
@@ -460,7 +460,7 @@
     const catKey = normalizeSrsCategory(type);
     const catMeta = SRS_CAT_META[catKey] || SRS_CAT_META.chunk;
     const ygUrl = buildYouglishUrl(term);
-    const fvUrl = buildForvoUrl(term);
+    const cbUrl = buildCambridgeUrl(term);
     const rvUrl = buildReversoUrl(term);
 
     const wrap = document.createElement('div');
@@ -485,8 +485,8 @@
             '<a href="' + escAttr(ygUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-yg">' +
               '<span>🎬 YouGlish</span><small>Vídeos reais</small>' +
             '</a>' +
-            '<a href="' + escAttr(fvUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-fv">' +
-              '<span>🔊 Forvo</span><small>Pronúncia</small>' +
+            '<a href="' + escAttr(cbUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-fv">' +
+              '<span>📘 Cambridge</span><small>Áudio & Def.</small>' +
             '</a>' +
             '<a href="' + escAttr(rvUrl) + '" target="_blank" rel="noopener noreferrer" class="esl-lookup-btn is-rv">' +
               '<span>📖 Reverso</span><small>Frases EN/PT</small>' +
@@ -2537,4 +2537,4 @@
     archiveCurrentVideo
   };
 })();
-// === FIM DO COCKPIT_MODULOS.JS V9.1 ===
+// === FIM DO COCKPIT_MODULOS.JS V9.2 ===
