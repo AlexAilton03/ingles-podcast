@@ -74,6 +74,93 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    /* SPLASH SCREEN 4.5s (TRANSPARENTE E AMPLIADO) */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 17, 32, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-skip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .splash-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transform: scale(1.65);
+      transform-origin: center center;
+    }
+
+    .splash-line {
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      line-height: 1.08;
+    }
+
+    .splash-lang {
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 800;
+      font-style: italic;
+      background: linear-gradient(90deg, #60a5fa, #ffffff, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    .splash-bar {
+      width: 140px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #ffffff, #ef4444);
+      animation: splashBarFill 4.5s linear forwards;
+    }
+
+    @keyframes splashBarFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
     .app {
       display: flex;
       flex-direction: column;
@@ -968,6 +1055,7 @@
 
     /* ===== ADAPTAÇÃO AUTOMÁTICA PARA TABLET (11 POLEGADAS / DEX) ===== */
     @media (min-width: 600px) {
+      .splash-core { transform: scale(2.25); }
       .app { max-width: 100%; }
       .topbar { height: 58px; padding: 0 18px; gap: 10px; }
       .lesson-select, .timer-pill, .btn-save, .topbar .esl-btn-deep { height: 42px; font-size: 14px; border-radius: 12px; }
@@ -1005,6 +1093,17 @@
   </style>
 </head>
 <body class="dark">
+  <!-- ==================== SPLASH SCREEN (4.5s) ==================== -->
+  <div id="splashScreen" class="splash-screen">
+    <button type="button" class="splash-skip" onclick="dismissSplash()">Pular ↗</button>
+    <div class="splash-core">
+      <div class="splash-line">INGLÊS ✨</div>
+      <div class="splash-line">PODCAST</div>
+      <div class="splash-lang">English</div>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
   <div class="app">
     <audio id="tutorAudioPlayer" playsinline webkit-playsinline preload="none" style="display:none"></audio>
 
@@ -1212,9 +1311,16 @@
 
     <div id="toast" class="toast"></div>
   </div>
-
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
+    /* ===== SPLASH SCREEN (4,5s) ===== */
+    let splashTimer = null;
+    function dismissSplash() {
+      clearTimeout(splashTimer);
+      const sp = document.getElementById('splashScreen');
+      if (sp) sp.classList.add('hide');
+    }
+
     /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V9.2) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwNsw1uKEicUeMWYmdfjU74IXBJA7xixRV1VY1DiZJ85l-V1EyjZ39ZdBEDnJD_8Ub/exec';
 
@@ -1345,6 +1451,7 @@
     };
 
     window.addEventListener('DOMContentLoaded', () => {
+      splashTimer = setTimeout(dismissSplash, 4500);
       STATE.tutorAudioEl = document.getElementById('tutorAudioPlayer');
       const savedTheme = localStorage.getItem('esl_theme') || 'dark';
       applyThemeMode(savedTheme === 'light');
@@ -2910,4 +3017,4 @@
   <script src="cockpit_modulos.js?v=8.8"></script>
 </body>
 </html>
-<!-- === FIM DO INDEX.HTML V9.2 === -->
+<!-- === FIM DO INDEX.HTML V9.2 (COM SPLASH 4.5s) === -->
