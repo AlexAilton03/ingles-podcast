@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Inglês Podcast — Cockpit V9.2</title>
+  <title>Inglês Podcast — Cockpit V9.4</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="icon.jpeg" />
   <link rel="apple-touch-icon" href="icon.jpeg" />
@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="cockpit_modulos.css?v=8.8" />
+  <link rel="stylesheet" href="cockpit_modulos.css?v=9.4" />
   <style>
     :root {
       --bg: #0b1120;
@@ -310,11 +310,11 @@
       display: block;
     }
 
-    /* 4 UTILITÁRIOS */
+    /* UTILITÁRIOS (5 BOTÕES COMPACTOS) */
     .util-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -324,15 +324,16 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       overflow: hidden;
+      padding: 0 4px;
     }
 
     .util-btn.on {
@@ -435,7 +436,7 @@
     /* CARTÃO ÚNICO DE FOCO */
     .focus-card {
       flex: 1 0 auto;
-      min-height: 175px;
+      min-height: 185px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
@@ -519,9 +520,22 @@
       align-items: center;
       text-align: center;
       padding: 4px;
-      gap: 5px;
-      min-height: 76px;
+      gap: 3px;
+      min-height: 88px;
       overflow-y: auto;
+    }
+
+    .ipa-top-text {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--esl-ipa, #a5b4fc);
+      letter-spacing: 0.15px;
+      max-width: 98%;
+    }
+
+    .ipa-top-text.hidden {
+      display: none;
     }
 
     .en-text {
@@ -1063,13 +1077,14 @@
       .sat-body { padding: 12px 18px; gap: 11px; }
       .yt-shell { max-height: 270px; border-radius: 16px; }
       .util-row { gap: 10px; }
-      .util-btn { height: 40px; font-size: 13px; border-radius: 11px; }
+      .util-btn { height: 40px; font-size: 12.5px; border-radius: 11px; }
       .cut-step-chip { height: 30px; font-size: 12px; }
       .cut-act-btn { height: 40px; font-size: 12.5px; }
       .focus-card { padding: 16px 20px; gap: 11px; border-radius: 18px; }
       .seg-bar { height: 6px; gap: 4px; }
       .card-meta, .chip, .pt-toggle-btn { font-size: 12.5px; }
       .pt-toggle-btn { padding: 4px 12px; }
+      .ipa-top-text { font-size: 14.5px; }
       .en-text { font-size: 19.5px; line-height: 1.38; }
       .pt-sub-text { font-size: 15px; line-height: 1.4; }
       .audio-prog { height: 7px; }
@@ -1125,10 +1140,11 @@
           <div id="ytPlayerDiv"></div>
         </div>
 
-        <!-- 4 UTILITÁRIOS -->
+        <!-- 5 UTILITÁRIOS -->
         <div class="util-row">
           <button class="util-btn" onclick="openTutorView()">🎙️ Tutor IA</button>
           <button class="util-btn" id="btnSrsFilter" onclick="toggleSrsFilter()">🧠 SRS 0</button>
+          <button class="util-btn on" id="btnToggleIpa" onclick="toggleIpaMode()">🔤 IPA</button>
           <button class="util-btn" id="btnCutToggle" onclick="toggleCutDrawer()">✂️ Corte</button>
           <button class="util-btn" id="btnTheme" onclick="toggleTheme()">☀️ Claro</button>
         </div>
@@ -1171,7 +1187,7 @@
           </div>
         </div>
 
-        <!-- CARTÃO ÚNICO DE FOCO -->
+        <!-- CARTÃO ÚNICO DE FOCO (IPA EM CIMA -> EN NO MEIO -> PT EMBAIXO) -->
         <div class="focus-card" id="focusCard">
           <div id="segBar" class="seg-bar"></div>
           <div class="card-meta">
@@ -1186,6 +1202,7 @@
           </div>
 
           <div id="phraseZone" class="phrase-zone">
+            <div id="ipaTopText" class="ipa-top-text"></div>
             <div id="enText" class="en-text">
               <div class="esl-loading-wrap">
                 <span class="esl-loading-text">CARREGANDO...</span>
@@ -1321,7 +1338,7 @@
       if (sp) sp.classList.add('hide');
     }
 
-    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V9.2) ===== */
+    /* ===== PONTE GITHUB PAGES → GOOGLE APPS SCRIPT (INGLÊS YOUTUBE V9.4) ===== */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwNsw1uKEicUeMWYmdfjU74IXBJA7xixRV1VY1DiZJ85l-V1EyjZ39ZdBEDnJD_8Ub/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -1396,6 +1413,7 @@
       phraseIdx: 0,
       srsOnly: false,
       showPtSub: true,
+      showIpa: true,
       ptCache: {},
       doneSet: new Set(),
       playMode: 'phrase',
@@ -1457,7 +1475,10 @@
       applyThemeMode(savedTheme === 'light');
       const savedPt = localStorage.getItem('esl_show_pt_sub');
       if (savedPt !== null) STATE.showPtSub = (savedPt === '1');
+      const savedIpa = localStorage.getItem('esl_show_ipa');
+      if (savedIpa !== null) STATE.showIpa = (savedIpa === '1');
       syncPtToggleBtn();
+      syncIpaToggleBtn();
       syncRecButton();
       initTrimmerDrag();
       initCutHoldButtons();
@@ -1688,12 +1709,26 @@
       }, 200);
     }
 
-    /* ===== TRADUÇÃO SIMULTÂNEA (COLUNA E6+ ABA 5) ===== */
+    /* ===== IPA AMERICANO NO TOPO + TRADUÇÃO SIMULTÂNEA (COLUNA E6+ ABA 5) ===== */
     function isValidPtText(txt) {
       if (!txt) return false;
       const s = String(txt).trim();
       if (!s || /^[\d.,%\s-]+$/.test(s)) return false;
       return s.length > 2;
+    }
+
+    function toggleIpaMode() {
+      STATE.showIpa = !STATE.showIpa;
+      localStorage.setItem('esl_show_ipa', STATE.showIpa ? '1' : '0');
+      syncIpaToggleBtn();
+      updateDisplayedPhraseText();
+      showToast(STATE.showIpa ? '🔤 IPA Americano visível acima do inglês.' : '🔤 IPA Americano oculto.');
+    }
+
+    function syncIpaToggleBtn() {
+      const btn = document.getElementById('btnToggleIpa');
+      if (!btn) return;
+      btn.classList.toggle('on', STATE.showIpa);
     }
 
     function togglePtMode() {
@@ -1712,9 +1747,21 @@
 
     function updateDisplayedPhraseText() {
       const p = currentPhrase();
+      const elIpa = document.getElementById('ipaTopText');
       const elEn = document.getElementById('enText');
       const elPt = document.getElementById('ptSubText');
       if (!p || !elEn) return;
+
+      if (elIpa) {
+        const ipaVal = String(p.ipa || '').trim();
+        if (STATE.showIpa && ipaVal) {
+          elIpa.className = 'ipa-top-text';
+          elIpa.textContent = ipaVal;
+        } else {
+          elIpa.className = 'ipa-top-text hidden';
+          elIpa.textContent = '';
+        }
+      }
 
       elEn.textContent = p.en;
       elEn.className = 'en-text' + (STATE.doneSet.has(p.row) ? ' crossed' : '');
@@ -1782,6 +1829,7 @@
                 l.phrases.forEach(p => {
                   p.origStart = Number(p.start) || 0;
                   p.origEnd = Number(p.end) || (p.origStart + 3);
+                  p.ipa = String(p.ipa || '').trim();
                 });
               }
             }
@@ -2104,6 +2152,7 @@
       srsChip.className = 'chip' + (STATE.doneSet.has(p.row) ? ' done-tag' : '');
 
       syncPtToggleBtn();
+      syncIpaToggleBtn();
 
       const zone = document.getElementById('phraseZone');
       if (allDone && STATE.phraseIdx === list.length - 1 && !STATE.isPlaying && !STATE.microLoopActive) {
@@ -2118,6 +2167,7 @@
           '</div>';
       } else {
         zone.innerHTML =
+          '<div id="ipaTopText" class="ipa-top-text"></div>' +
           '<div id="enText" class="en-text"></div>' +
           '<div id="ptSubText" class="pt-sub-text"></div>' +
           '<div class="eq-wrap">' +
@@ -3014,7 +3064,7 @@
       fmtTime
     };
   </script>
-  <script src="cockpit_modulos.js?v=8.8"></script>
+  <script src="cockpit_modulos.js?v=9.4"></script>
 </body>
 </html>
-<!-- === FIM DO INDEX.HTML V9.2 (COM SPLASH 4.5s) === -->
+<!-- === FIM DO INDEX.HTML V9.4 (IPA NO TOPO + SPLASH 4.5s) === -->
