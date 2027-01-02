@@ -1,7 +1,7 @@
 /* ==========================================================================
-   COCKPIT DE INGLÊS (ESL) — V9.1 ROTATIVO (MODULAR CSS — FUSÃO COMPLETA)
-   Saturação + Painel Deep 2x3 + Cinema (Trio YouGlish/Forvo/Reverso) + 14 Pílulas
-   + Ditado + SRS Geral com Selos Coloridos & Grifo + Boletim + Tela Vertical
+   COCKPIT DE INGLÊS (ESL) — V9.4 ROTATIVO (MODULAR CSS — IPA NO TOPO)
+   Saturação + Painel Deep 2x3 + Cinema (IPA + Trio YouGlish/Cambridge/Reverso)
+   + 14 Pílulas + Ditado + SRS Geral com Selos Coloridos & Grifo + Boletim
    ========================================================================== */
 
 :root {
@@ -23,6 +23,7 @@
   --esl-danger-soft: #fef2f2;
   --esl-purple: #7c3aed;
   --esl-purple-soft: #f5f3ff;
+  --esl-ipa: #6366f1;
   --esl-radius: 14px;
   --esl-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
@@ -48,6 +49,7 @@ body.dark-mode,
   --esl-danger-soft: rgba(239, 68, 68, 0.16);
   --esl-purple: #a78bfa;
   --esl-purple-soft: rgba(124, 58, 237, 0.18);
+  --esl-ipa: #a5b4fc;
   --esl-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
@@ -112,7 +114,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-2. AJUSTES DA TELA DE SATURAÇÃO (VÍDEO + TRADUÇÃO SIMULTÂNEA + TRIMMER)
+2. AJUSTES DA TELA DE SATURAÇÃO (IPA NO TOPO + EN + PT EMBAIXO + TRIMMER)
    ========================================================================== */
 
 .esl-sat-video-box {
@@ -139,7 +141,24 @@ body.dark-mode,
   box-shadow: var(--esl-shadow);
 }
 
-/* Tradução Simultânea (EN em cima + PT menor e acinzentado embaixo) */
+/* Ordem vertical: IPA (topo) -> EN (meio) -> PT (baixo) */
+.esl-sat-ipa,
+.phrase-ipa-top {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.15px;
+  color: var(--esl-ipa);
+  font-family: "Segoe UI", "Roboto", "Noto Sans", system-ui, sans-serif;
+}
+
+.esl-sat-ipa.is-hidden,
+.phrase-ipa-top.is-hidden {
+  display: none;
+}
+
 .esl-en-main {
   font-size: 16px;
   font-weight: 600;
@@ -408,7 +427,7 @@ body.dark-mode,
 }
 
 /* ==========================================================================
-5. MODO CINEMA (AJUSTADO P/ TELA VERTICAL + EXPRESSÕES AZUIS)
+5. MODO CINEMA (IPA NO TOPO + TELA VERTICAL + EXPRESSÕES AZUIS)
    ========================================================================== */
 
 .esl-cinema-layout {
@@ -511,6 +530,16 @@ body.dark-mode,
   box-shadow: 0 2px 10px rgba(79, 70, 229, 0.14);
 }
 
+.esl-sub-ipa {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.15px;
+  color: var(--esl-ipa);
+  margin-bottom: 3px;
+  font-family: "Segoe UI", "Roboto", "Noto Sans", system-ui, sans-serif;
+}
+
 .esl-sub-en {
   font-size: 15.5px;
   font-weight: 600;
@@ -524,12 +553,14 @@ body.dark-mode,
   margin-top: 4px;
 }
 
+.esl-sub-line.blind .esl-sub-ipa,
 .esl-sub-line.blind .esl-sub-en,
 .esl-sub-line.blind .esl-sub-pt {
   filter: blur(6px);
   user-select: none;
 }
 
+.esl-sub-line.blind.peek .esl-sub-ipa,
 .esl-sub-line.blind.peek .esl-sub-en,
 .esl-sub-line.blind.peek .esl-sub-pt {
   filter: none;
@@ -634,7 +665,6 @@ body.dark-mode,
   color: var(--esl-muted);
   margin-top: 2px;
 }
-
 /* ==========================================================================
 7. BLOCO 6 (LEITURA LONGA COM SCROLL INTERNO) & BLOCO 7 (FILTRO PRATICAR)
    ========================================================================== */
@@ -1329,4 +1359,4 @@ body.dark-mode .esl-srs-mark.cat-chunk,
   }
 }
 
-/* === FIM DO COCKPIT_MODULOS.CSS V9.1 === */
+/* === FIM DO COCKPIT_MODULOS.CSS V9.4 === */
