@@ -1,8 +1,8 @@
 /**
  * ==============================================================================
- * COCKPIT DE INGLÊS (ESL) — V9.2 ROTATIVO (cockpit_modulos.js)
+ * COCKPIT DE INGLÊS (ESL) — V9.4 ROTATIVO (cockpit_modulos.js)
  * Painel Deep 2x3 + Podcast & Acervo Permanente (MP3 Drive + Col. J + Telemetria)
- * + Cinema (Holofote Sync Blindado + Highlights Azuis + Trio YouGlish/Cambridge/Reverso)
+ * + Cinema (IPA Americano no Topo + Holofote Sync + Highlights Azuis + Trio YouGlish/Cambridge/Reverso)
  * + 14 Pílulas (10q, ≥85%, Pílula 7 Deep + Fila 10q/Tópico + YouTube Curado)
  * + Ditado + SRS Geral com Selos Coloridos, Grifo & Contador de Phrasal Verbs + Boletim
  * ==============================================================================
@@ -20,6 +20,7 @@
     cinemaSeekStartedAt: 0,
     cinemaRaf: null,
     cinemaMode: 'en_pt', // 'en_pt' | 'en' | 'blind'
+    cinemaShowIpa: true, // exibe IPA Americano (Col. K) acima da frase em inglês
     cinemaEco: false,
     cinemaEcoPaused: false,
     cinemaEcoTimer: null,
@@ -130,14 +131,17 @@
   }
 
   /* ==========================================================================
-   * 0. ESTILOS V9.2 (MENU TRIPLO + SELOS COLORIDOS E GRIFO NO SRS GERAL)
+   * 0. ESTILOS V9.4 (IPA CINEMA + MENU TRIPLO + SELOS COLORIDOS NO SRS GERAL)
    * ========================================================================== */
 
   function ensureV9EnhancementStyles() {
-    if (document.getElementById('eslV91Styles')) return;
+    if (document.getElementById('eslV94Styles')) return;
     const st = document.createElement('style');
-    st.id = 'eslV91Styles';
+    st.id = 'eslV94Styles';
     st.textContent =
+      '.esl-sub-ipa{font-size:12.5px;font-weight:600;color:#6366f1;line-height:1.35;margin-bottom:3px;letter-spacing:0.15px;font-family:"Segoe UI","Roboto","Noto Sans",system-ui,sans-serif;}' +
+      'body.dark .esl-sub-ipa{color:#a5b4fc;}' +
+      '.esl-sub-line.blind:not(.peek) .esl-sub-ipa{filter:blur(6px);opacity:0.2;user-select:none;}' +
       '.esl-lookup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px;}' +
       '.esl-lookup-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 6px;border-radius:11px;border:1px solid var(--esl-border,#cbd5e1);background:var(--esl-card-soft,#f8fafc);color:var(--esl-text,#0f172a);font-size:12px;font-weight:800;text-decoration:none;text-align:center;transition:transform .12s,border-color .15s;}' +
       '.esl-lookup-btn small{font-size:10px;font-weight:600;color:var(--esl-muted,#64748b);}' +
@@ -391,7 +395,7 @@
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openCinema()">' +
           '<div class="esl-deep-card-top"><span class="esl-deep-icon">🎬</span>' + renderRingHtml(prog.cinema || 0) + '</div>' +
-          '<div><div class="esl-deep-title">Cinema</div><div class="esl-deep-sub">Vídeo travado + Holofote + YouGlish, Cambridge & Reverso</div></div>' +
+          '<div><div class="esl-deep-title">Cinema</div><div class="esl-deep-sub">IPA no topo + Holofote + YouGlish, Cambridge & Reverso</div></div>' +
         '</button>' +
 
         '<button class="esl-deep-card" onclick="ESL_DEEP.openExercisesHub()">' +
@@ -419,7 +423,7 @@
   }
 
   /* ==========================================================================
-   * 4. MODO CINEMA (HOLOFOTE SYNC + HIGHLIGHTS AZUIS + YOUGLISH / CAMBRIDGE / REVERSO)
+   * 4. MODO CINEMA (IPA NO TOPO + HOLOFOTE SYNC + HIGHLIGHTS AZUIS + TRIO)
    * ========================================================================== */
 
   function formatEnWithHighlights(text, idx, highlights) {
@@ -502,6 +506,9 @@
     const highlights = DEEP.cinemaHighlightsCache[l.code] || [];
     return l.phrases.map((p, idx) => {
       const blindCls = DEEP.cinemaMode === 'blind' ? ' blind' : '';
+      const ipaDisplay = (DEEP.cinemaShowIpa && p.ipa)
+        ? '<div class="esl-sub-ipa">' + escHtml(p.ipa) + '</div>'
+        : '';
       const ptDisplay = DEEP.cinemaMode === 'en_pt' && p.pt
         ? '<div class="esl-sub-pt">' + escHtml(p.pt) + '</div>'
         : '';
@@ -510,7 +517,10 @@
       return (
         '<div class="esl-sub-line' + (idx === DEEP.cinemaActiveIdx ? ' active' : '') + blindCls + '" id="eslCinSub_' + idx + '" onclick="ESL_DEEP.cinemaSeekLine(' + idx + ')">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-            '<div class="esl-sub-en" style="flex:1;">' + enFormatted + '</div>' +
+            '<div style="flex:1;min-width:0;">' +
+              ipaDisplay +
+              '<div class="esl-sub-en">' + enFormatted + '</div>' +
+            '</div>' +
             '<button class="esl-mine-chip" title="Salvar frase inteira no 9_SRS_Geral_Acumulado" onclick="event.stopPropagation();ESL_DEEP.tapToMine(' + idx + ')">+ SRS</button>' +
           '</div>' +
           ptDisplay +
@@ -614,6 +624,7 @@
             '<button class="esl-cinema-btn' + (DEEP.cinemaMode === 'en_pt' ? ' active' : '') + '" onclick="ESL_DEEP.cinemaSetMode(\'en_pt\')">👁️ EN+PT</button>' +
             '<button class="esl-cinema-btn' + (DEEP.cinemaMode === 'en' ? ' active' : '') + '" onclick="ESL_DEEP.cinemaSetMode(\'en\')">🎯 Só EN</button>' +
             '<button class="esl-cinema-btn' + (DEEP.cinemaMode === 'blind' ? ' active' : '') + '" onclick="ESL_DEEP.cinemaSetMode(\'blind\')">🙈 Blind</button>' +
+            '<button class="esl-cinema-btn' + (DEEP.cinemaShowIpa ? ' active' : '') + '" id="eslCinIpaBtn" onclick="ESL_DEEP.cinemaToggleIpa()">🔤 IPA</button>' +
             '<button class="esl-cinema-btn' + (DEEP.cinemaEco ? ' active' : '') + '" id="eslCinEcoBtn" onclick="ESL_DEEP.cinemaToggleEco()">🗣️ Eco</button>' +
           '</div>' +
         '</div>' +
@@ -910,6 +921,19 @@
     } else {
       openCinema();
     }
+  }
+
+  function cinemaToggleIpa() {
+    DEEP.cinemaShowIpa = !DEEP.cinemaShowIpa;
+    const btn = document.getElementById('eslCinIpaBtn');
+    if (btn) btn.classList.toggle('active', DEEP.cinemaShowIpa);
+    const l = app().currentLesson();
+    const box = document.getElementById('eslCinemaSubs');
+    if (l && box) {
+      box.innerHTML = renderCinemaSubsHtml(l);
+      highlightCinemaLine(DEEP.cinemaActiveIdx, false);
+    }
+    app().showToast(DEEP.cinemaShowIpa ? '🔤 IPA Americano visível acima do inglês.' : '🔤 IPA Americano oculto.');
   }
 
   function cinemaToggleEco() {
@@ -1375,7 +1399,6 @@
         startTimeStr: DEEP.podStartTimeStr || new Date().toTimeString().slice(0, 5)
       });
   }
-
   /* ==========================================================================
    * 6. HUB DE EXERCÍCIOS (14 PÍLULAS NUMERADAS + TRAVA ≥ 85%)
    * ========================================================================== */
@@ -2493,6 +2516,7 @@
     cinemaJump,
     cinemaCycleSpeed,
     cinemaSetMode,
+    cinemaToggleIpa,
     cinemaToggleEco,
     tapToMine,
     mineHighlightTerm,
@@ -2537,4 +2561,4 @@
     archiveCurrentVideo
   };
 })();
-// === FIM DO COCKPIT_MODULOS.JS V9.2 ===
+// === FIM DO COCKPIT_MODULOS.JS V9.4 ===
